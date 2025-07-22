@@ -1,0 +1,15 @@
+from pydantic import BaseModel, EmailStr
+
+
+class AuthSignup(BaseModel):
+    name: str
+    email: EmailStr
+    password: str
+
+
+class AuthSignin(BaseModel):
+    email: EmailStr
+    password: str
+
+    class Config:
+        from_attributes = True
