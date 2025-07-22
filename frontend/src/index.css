@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+@layer theme {
+  .primary {
+    background-color: brown;
+  }
+}
+
