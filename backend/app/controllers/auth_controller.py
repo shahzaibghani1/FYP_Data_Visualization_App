@@ -4,6 +4,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.models import user_model, otp_model
 from app.models.user_model import User
+from app.models.otp_model import Otp
 from operator import itemgetter
 from app.utils.bcrypt_package import hash_password, verify_password
 from app.utils.model_to_dict import model_to_dict
@@ -15,7 +16,12 @@ from app.utils.APIresponse import APIresponse, APIresponseDetail
 from fastapi import HTTPException
 from app.utils.generate_otp import generate_and_save_otp
 from fastapi.security import OAuth2PasswordRequestForm
-from app.utils.auth_utils import verify_password, create_access_token, get_password_hash
+from app.utils.auth_utils import (
+    verify_password,
+    create_access_token,
+    get_password_hash,
+    verify_token,
+)
 from app.config.jwt_config import settings
 
 
@@ -78,16 +84,14 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
         )
 
 
+# --------------------------------------------------------------------------------------
 async def signIn(
     user: OAuth2PasswordRequestForm, db: Session, background_tasks: BackgroundTasks
 ):
     try:
-        # data = user.model_dump()
-        # email, password = itemgetter("email", "password")(data)
-
         # Check if email exists
         user_data = db.query(User).filter(User.email == user.username.lower()).first()
-        if not user:
+        if not user_data:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=APIresponseDetail(
@@ -124,7 +128,10 @@ async def signIn(
                     status.HTTP_401_UNAUTHORIZED,
                 ),
             )
-        access_token = create_access_token(data={"sub": str(user_data.id)})
+        expire = datetime.now(timezone.utc) + timedelta(days=1)
+        access_token = create_access_token(
+            data={"sub": str(user_data.id)}, expire=expire
+        )
 
         response = Response()
         response.set_cookie(
@@ -135,10 +142,11 @@ async def signIn(
             samesite="lax",
             max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         )
-        return {
-            "access_token": access_token,
-            "user_id": str(user_data.id),
-        }
+        return APIresponse(
+            {"token": access_token, "user_id": str(user_data.id)},
+            "Login Successful",
+            200,
+        )
 
     except HTTPException:
         raise
@@ -149,6 +157,100 @@ async def signIn(
             detail=APIresponseDetail(
                 None,
                 f"An error occurred during sign_in: {str(e)}",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ),
+        )
+
+
+# ---------------------------------------------------------------------------------------
+async def verify_OTP(user, db: Session):
+
+    try:
+        result = (
+            db.query(Otp, User)
+            .join(User)
+            .filter(
+                User.email == user.email,
+                Otp.purpose == user.purpose,
+                Otp.used == False,
+                Otp.expires_at > datetime.now(timezone.utc),
+            )
+            .order_by(Otp.created_at.desc())
+            .first()
+        )
+        if not result:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=APIresponseDetail(
+                    None,
+                    "Invalid OTP",
+                    status.HTTP_404_NOT_FOUND,
+                ),
+            )
+        otp_data, user_data = result
+        if otp_data.purpose == "forget_password":
+            if otp_data.otp_code == user.otp:
+                otp_data.used = True
+                user_data.is_verified = True
+                db.commit()
+                expire = datetime.now(timezone.utc) + timedelta(minutes=15)
+                access_token = create_access_token(
+                    data={"sub": str(user_data.id)}, expire=expire
+                )
+                payload = verify_token("asjkdsankdjsabiudksabd")
+                print(payload)
+                return APIresponse(
+                    {"token": access_token, "payload": payload},
+                    "OTP Verification Successful. Set the new Password",
+                    200,
+                )
+
+        if otp_data.purpose == "verify":
+            if otp_data.otp_code == user.otp:
+                otp_data.used = True
+                user_data.is_verified = True
+                db.commit()
+                return APIresponse(None, "Email Verification Successful", 200)
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=APIresponseDetail(
+                None,
+                f"An error occurred during sign_in: {str(e)}",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ),
+        )
+
+
+# ----------------------------------------------------------------------------------------
+async def verify_email(user, db: Session, background_tasks: BackgroundTasks):
+    try:
+        # Check if email exists
+        if db.query(User).filter(User.email == user.email.lower()).first():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=APIresponseDetail(
+                    None,
+                    "Account Already Exist. Login to Continue",
+                    status.HTTP_404_NOT_FOUND,
+                ),
+            )
+    except HTTPException:
+        # Re-raise HTTPException as it's intentional
+        raise
+
+    except Exception as e:
+        # Rollback in case of any error
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=APIresponseDetail(
+                None,
+                f"An error occurred during verify_email: {str(e)}",
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
             ),
         )

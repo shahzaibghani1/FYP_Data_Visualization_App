@@ -25,3 +25,11 @@ async def signin(
     db: Session = Depends(get_db),
 ):
     return await auth_controller.signIn(user, db, background_tasks)
+
+
+@router.post("/otp-verify")
+async def verify_otp(
+    user: auth_schema.AuthVerifyOTP,
+    db: Session = Depends(get_db),
+):
+    return await auth_controller.verify_OTP(user, db)

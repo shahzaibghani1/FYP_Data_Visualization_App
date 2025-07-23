@@ -22,6 +22,14 @@ class Otp(Base):
     expires_at = Column(DateTime(timezone=True), nullable=True)
     used = Column(Boolean, default=False, nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    attempts = Column(Integer, default=0, nullable=False)  # Added attempts column
 
     # Optional: Establish relationship back to User
     user = relationship("User", back_populates="otps")
+
+    def is_expired(self):
+        return datetime.now(timezone.utc) > self.expires_at
+
+    def increment_attempts(self):
+        self.attempts += 1
+        return self.attempts

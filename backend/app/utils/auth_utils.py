@@ -7,26 +7,33 @@ from app.config.jwt_config import settings
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.user_model import User
+import bcrypt
 
-# Password hashing
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 # OAuth2 scheme
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/signin", scheme_name="JWT")
 
 
 def verify_password(plain_password: str, hashed_password: str):
-    return pwd_context.verify(plain_password, hashed_password)
+    # Direct bcrypt verification
+    try:
+        return bcrypt.checkpw(
+            plain_password.encode("utf-8"), hashed_password.encode("utf-8")
+        )
+    except Exception:
+        return False
 
 
 def get_password_hash(password: str):
-    return pwd_context.hash(password)
+    # Direct bcrypt hashing with salt
+    salt = bcrypt.gensalt()
+    return bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
 
 
-def create_access_token(data: dict):
+def create_access_token(data: dict, expire: float):
     to_encode = data.copy()
-    expire = datetime.now(timezone.utc) + timedelta(days=1)
-    to_encode.update({"exp": expire})
+    # expire = datetime.now(timezone.utc) + timedelta(days=1)
+    to_encode.update({"exp": int(expire.timestamp())})
     return jwt.encode(to_encode, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 
 

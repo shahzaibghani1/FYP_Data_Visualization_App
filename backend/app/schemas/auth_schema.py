@@ -11,5 +11,11 @@ class AuthSignin(BaseModel):
     email: EmailStr
     password: str
 
+
+class AuthVerifyOTP(BaseModel):
+    email: EmailStr
+    otp: str
+    purpose: str
+
     class Config:
         from_attributes = True
