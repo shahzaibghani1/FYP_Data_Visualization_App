@@ -55,17 +55,13 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
 
         # Add background task
         background_tasks.add_task(send_otp_email, email, otp)
-        return JSONResponse(
-            content={
+        return {
                 "detail": {
                     "msg": "Registered Successfully, Please Verify your account",
                     "data": {"user_id": new_user.id},
                     "status": 200,
                 }
-            },
-            status_code=status.HTTP_201_CREATED,
-            background=background_tasks,
-        )
+                }
     except HTTPException:
         raise
 
@@ -84,7 +80,7 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
 
 # --------------------------------------------------------------------------------------
 async def signIn(
-    user: OAuth2PasswordRequestForm, db: Session, background_tasks: BackgroundTasks
+    user: OAuth2PasswordRequestForm, db: Session
 ):
     try:
         # Check if email exists
@@ -195,7 +191,7 @@ async def verify_OTP(user, db: Session):
                 access_token = create_access_token(
                     data={"sub": str(user_data.id)}, expire=expire
                 )
-                payload = verify_token("asjkdsankdjsabiudksabd")
+                payload = verify_token(access_token)
                 print(payload)
                 return APIresponse(
                     {"token": access_token, "payload": payload},
@@ -228,15 +224,50 @@ async def verify_OTP(user, db: Session):
 async def verify_email(user, db: Session, background_tasks: BackgroundTasks):
     try:
         # Check if email exists
-        if db.query(User).filter(User.email == user.email.lower()).first():
+        result = db.query(User).filter(User.email == user.email.lower()).first()
+        if result is not None:
+            otp = await generate_and_save_otp(result.id, "forget_password", db)
+            background_tasks.add_task(send_otp_email, result.email, otp)
+            return APIresponse(model_to_dict(result), "Email Found Successful", 200)
+        else:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=APIresponseDetail(
                     None,
-                    "Account Already Exist. Login to Continue",
+                    "Email doesn't exist",
                     status.HTTP_404_NOT_FOUND,
                 ),
             )
+    except HTTPException:
+        # Re-raise HTTPException as it's intentional
+        raise
+
+    except Exception as e:
+        # Rollback in case of any error
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=APIresponseDetail(
+                None,
+                f"An error occurred during verify_email: {str(e)}",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ),
+        )
+    
+async def reset_password(user, db: Session, token):
+    try:
+        # Check if email exists
+        payload = verify_token(token.credentials)
+        find_user = db.query(User).filter(User.id == payload['sub']).first()
+        if not find_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        find_user.password = hash_password(user.password)
+        db.commit()
+        return APIresponse(
+                    None,
+                    "Password Updated Successfully",
+                    200,
+                )
     except HTTPException:
         # Re-raise HTTPException as it's intentional
         raise

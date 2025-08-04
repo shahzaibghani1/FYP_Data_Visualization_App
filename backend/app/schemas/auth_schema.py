@@ -17,5 +17,11 @@ class AuthVerifyOTP(BaseModel):
     otp: str
     purpose: str
 
+class AuthVerifyEmail(BaseModel):
+    email: EmailStr
+
+class AuthResetPassword(BaseModel):
+    password: str
+
     class Config:
         from_attributes = True

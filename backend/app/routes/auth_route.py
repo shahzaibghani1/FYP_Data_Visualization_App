@@ -1,30 +1,35 @@
-from fastapi import APIRouter, Depends, BackgroundTasks
+from fastapi import APIRouter, Depends, BackgroundTasks, Security
 from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.schemas import auth_schema
 from app.controllers import auth_controller
-from fastapi.security import OAuth2PasswordRequestForm
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer, HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.responses import JSONResponse
+from fastapi import status
 
-
+bearer_scheme = HTTPBearer()
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 
 @router.post("/signup")
 async def signup(
     user: auth_schema.AuthSignup,
-    background_tasks=BackgroundTasks(),
+    background_tasks:BackgroundTasks,
     db: Session = Depends(get_db),
 ):
-    return await auth_controller.signUp(user, db, background_tasks)
+    data = await auth_controller.signUp(user, db, background_tasks)
+    return JSONResponse(
+            content=data,
+            status_code=status.HTTP_201_CREATED,
+            background=background_tasks)
 
 
 @router.post("/signin")
 async def signin(
     user: OAuth2PasswordRequestForm = Depends(),
-    background_tasks=BackgroundTasks(),
     db: Session = Depends(get_db),
 ):
-    return await auth_controller.signIn(user, db, background_tasks)
+    return await auth_controller.signIn(user, db)
 
 
 @router.post("/otp-verify")
@@ -33,3 +38,20 @@ async def verify_otp(
     db: Session = Depends(get_db),
 ):
     return await auth_controller.verify_OTP(user, db)
+
+@router.post("/email-verify")
+async def verify_otp(
+    user: auth_schema.AuthVerifyEmail,
+    background_tasks:BackgroundTasks,
+    db: Session = Depends(get_db),
+):
+    data = await auth_controller.verify_email(user, db, background_tasks)
+    return JSONResponse(
+            content=data,
+            status_code=status.HTTP_200_OK,
+            background=background_tasks)
+
+
+@router.post("/reset-password")
+async def verify_otp(user: auth_schema.AuthResetPassword,db: Session = Depends(get_db),  token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
+    return await auth_controller.reset_password(user,db,token)
