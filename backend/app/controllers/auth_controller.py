@@ -55,7 +55,6 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
 
         # Add background task
         background_tasks.add_task(send_otp_email, email, otp)
-
         return JSONResponse(
             content={
                 "detail": {
@@ -68,7 +67,6 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
             background=background_tasks,
         )
     except HTTPException:
-        # Re-raise HTTPException as it's intentional
         raise
 
     except Exception as e:
