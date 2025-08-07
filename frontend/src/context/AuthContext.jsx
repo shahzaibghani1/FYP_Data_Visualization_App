@@ -18,6 +18,20 @@ export const AuthProvider = ({ children }) => {
     if (token) {
       try {
         const decoded = jwtDecode(token);
+        const now = Math.floor(Date.now() / 1000);
+        console.log(decoded);
+        if (decoded.exp < now) {
+          console.log("Token has expired");
+          logout();
+          return;
+        }
+
+        // const timeLeft = decoded.exp - now;
+        // const hours = Math.floor(timeLeft / 3600);
+        // const minutes = Math.floor((timeLeft % 3600) / 60);
+        // const formatted = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
+        // console.log(`Token is valid. Time left: ${formatted}`);
+
         setUser(decoded);
         setIsAuthenticated(true);
       } catch (error) {

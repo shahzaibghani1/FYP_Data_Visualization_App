@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Eye, EyeOff, Mail, Lock, User, Chrome } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { BarChart3 } from "lucide-react";
@@ -18,6 +18,10 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    localStorage.clear();
+  }, [])
 
   // Validation functions
   const validateEmail = (email) => {
@@ -91,7 +95,7 @@ export default function RegisterPage() {
 
     try {
       const response = await toast.promise(
-        axios.post(`${import.meta.env.VITE_BASE_URL}/auth/register`, {
+        axios.post(`${import.meta.env.VITE_BASE_URL}/auth/signup`, {
           name: formData.name,
           email: formData.email,
           password: formData.password,
@@ -103,17 +107,18 @@ export default function RegisterPage() {
         }
       );
       console.log(response);
-
-      if (response.status == 200) {
+      if (response?.status == 201) {
         setTimeout(() => {
-          toast.success("Account Created! Please verify OTP to continue");
+          toast.success(response?.data?.detail?.msg);
           setIsLoading(false);
           localStorage.setItem("email", formData.email);
-          localStorage.setItem("otp-verify", "true");
+          localStorage.setItem("purpose", "verify");
+          localStorage.setItem("otp_verify", true);
           navigate("/otp-verify");
-        }, 2000);
+        }, 1500);
       }
     } catch (error) {
+      toast.error(error?.response?.data?.detail?.msg);
       console.error("Registration error:", error);
       setIsLoading(false);
     }
@@ -129,7 +134,7 @@ export default function RegisterPage() {
       <div className="m-0 p-0">
         <div className="inline-block static">
           <div className="flex-shrink-0 flex items-center group cursor-pointer absolute top-8 left-10">
-            <BarChart3 className="h-8 w-8 text-blue-600 transition-transform duration-300 group-hover:scale-110" />
+            <BarChart3 className="h-8 w-8 text-blue-500 transition-transform duration-300 group-hover:scale-110" />
             <span className="ml-2 text-2xl font-bold text-gray-900">
               Insight X
             </span>
@@ -143,7 +148,7 @@ export default function RegisterPage() {
             {/* Header */}
 
             <div className="text-center mb-8 animate-fade-in-down">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4 shadow-lg">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-500 rounded-full mb-4 shadow-lg">
                 <User className="w-8 h-8 text-white" />
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -172,11 +177,10 @@ export default function RegisterPage() {
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                        errors.name
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.name
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-300 hover:border-gray-400"
+                        }`}
                       placeholder="Enter your full name"
                     />
                   </div>
@@ -205,11 +209,10 @@ export default function RegisterPage() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                        errors.email
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.email
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-300 hover:border-gray-400"
+                        }`}
                       placeholder="Enter your email"
                     />
                   </div>
@@ -238,17 +241,16 @@ export default function RegisterPage() {
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                        errors.password
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.password
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-300 hover:border-gray-400"
+                        }`}
                       placeholder="Create a password"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-blue-600 transition-colors duration-200"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-blue-500 transition-colors duration-200"
                     >
                       {showPassword ? (
                         <EyeOff className="h-5 w-5 text-gray-400" />
@@ -282,11 +284,10 @@ export default function RegisterPage() {
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                        errors.confirmPassword
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.confirmPassword
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-300 hover:border-gray-400"
+                        }`}
                       placeholder="Confirm your password"
                     />
                     <button
@@ -294,7 +295,7 @@ export default function RegisterPage() {
                       onClick={() =>
                         setShowConfirmPassword(!showConfirmPassword)
                       }
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-blue-600 transition-colors duration-200"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-blue-500 transition-colors duration-200"
                     >
                       {showConfirmPassword ? (
                         <EyeOff className="h-5 w-5 text-gray-400" />
@@ -314,11 +315,10 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${
-                    isLoading
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-blue-600 hover:bg-blue-700 hover:shadow-lg active:scale-95"
-                  }`}
+                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${isLoading
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-500 hover:bg-blue-700 hover:shadow-lg active:scale-95"
+                    }`}
                 >
                   {isLoading ? (
                     <div className="flex items-center justify-center">
@@ -361,8 +361,8 @@ export default function RegisterPage() {
               <div className="mt-8 text-center space-y-4">
                 <div className="text-sm text-gray-600">
                   <a
-                    href="/forgot-password"
-                    className="text-blue-600 hover:text-blue-700 hover:underline transition-colors duration-200 cursor-pointer"
+                    href="/forget-password"
+                    className="text-blue-500 hover:text-blue-700 hover:underline transition-colors duration-200 cursor-pointer"
                   >
                     Forgot your password?
                   </a>
@@ -371,7 +371,7 @@ export default function RegisterPage() {
                   Already have an account?{" "}
                   <a
                     href="/sign-in"
-                    className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer"
+                    className="text-blue-500 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer"
                   >
                     Sign in here
                   </a>

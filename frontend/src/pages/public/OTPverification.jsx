@@ -6,7 +6,8 @@ import { useNavigate } from "react-router";
 
 export default function OTPVerification() {
   const email = localStorage.getItem("email");
-  const status = localStorage.getItem("otp-verify");
+  const status = localStorage.getItem("otp_verify");
+  const purpose = localStorage.getItem("purpose");
   const navigate = useNavigate();
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [isLoading, setIsLoading] = useState(false);
@@ -79,9 +80,10 @@ export default function OTPVerification() {
 
     try {
       const response = await toast.promise(
-        axios.post(`${import.meta.env.VITE_BASE_URL}/auth/verify-otp`, {
-          to: email,
-          code: otpCode,
+        axios.post(`${import.meta.env.VITE_BASE_URL}/auth/otp-verify`, {
+          email: email,
+          otp: otpCode,
+          purpose: purpose
         }),
         {
           loading: "Verifying OTP...",
@@ -90,16 +92,13 @@ export default function OTPVerification() {
         }
       );
 
-      if (response.status === 200) {
-        toast.success("OTP verified successfully");
-        localStorage.removeItem("otp-verify");
-        setTimeout(() => {
-          navigate("/sign-in");
-        }, 2000);
+      if (response?.status == 200) {
+        toast.success(response?.data?.detail?.msg);
+        navigate("/sign-in")
       }
     } catch (error) {
+      toast.error(error?.response?.data?.detail?.msg)
       console.error("OTP verification error:", error);
-      // Clear OTP on error
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
       setIsLoading(false);
@@ -112,8 +111,8 @@ export default function OTPVerification() {
         axios.post(`${import.meta.env.VITE_BASE_URL}/auth/resend-otp`),
         {
           loading: "Resending OTP...",
-          success: "OTP sent successfully!",
-          error: "Failed to resend OTP. Please try again.",
+          // success: "OTP sent successfully!",
+          // error: "Failed to resend OTP. Please try again.",
         }
       );
 
@@ -130,7 +129,7 @@ export default function OTPVerification() {
       <div className="m-0 p-0">
         <div className="inline-block static">
           <div className="flex-shrink-0 flex items-center group cursor-pointer absolute top-8 left-10">
-            <BarChart3 className="h-8 w-8 text-blue-600 transition-transform duration-300 group-hover:scale-110" />
+            <BarChart3 className="h-8 w-8 text-blue-500 transition-transform duration-300 group-hover:scale-110" />
             <span className="ml-2 text-2xl font-bold text-gray-900">
               Insight X
             </span>
@@ -143,7 +142,7 @@ export default function OTPVerification() {
           <div className="w-full max-w-md">
             {/* Header */}
             <div className="text-center mb-8 animate-fade-in-down">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4 shadow-lg">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-500 rounded-full mb-4 shadow-lg">
                 <Shield className="w-8 h-8 text-white" />
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -176,15 +175,13 @@ export default function OTPVerification() {
                           handleInputChange(index, e.target.value)
                         }
                         onKeyDown={(e) => handleKeyDown(index, e)}
-                        className={`w-12 h-12 text-center text-xl font-bold border-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                          digit
-                            ? "border-blue-500 bg-blue-50 text-blue-600"
-                            : "border-gray-300 hover:border-gray-400"
-                        } ${
-                          isLoading
+                        className={`w-12 h-12 text-center text-xl font-bold border-2 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${digit
+                          ? "border-blue-500 bg-blue-50 text-blue-500"
+                          : "border-gray-300 hover:border-gray-400"
+                          } ${isLoading
                             ? "cursor-not-allowed opacity-50"
                             : "cursor-text"
-                        }`}
+                          }`}
                         disabled={isLoading}
                       />
                     ))}
@@ -194,7 +191,7 @@ export default function OTPVerification() {
                 {/* Loading State */}
                 {isLoading && (
                   <div className="flex items-center justify-center py-4">
-                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mr-3"></div>
+                    <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-500 mr-3"></div>
                     <span className="text-gray-600">Verifying...</span>
                   </div>
                 )}
@@ -208,7 +205,7 @@ export default function OTPVerification() {
                     type="button"
                     onClick={handleResendOTP}
                     disabled={isLoading}
-                    className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="text-blue-500 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Resend OTP
                   </button>
@@ -217,7 +214,7 @@ export default function OTPVerification() {
                 {/* Instructions */}
                 <div className="bg-blue-50 rounded-lg p-4 border border-blue-200">
                   <div className="flex items-start">
-                    <Shield className="h-5 w-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
+                    <Shield className="h-5 w-5 text-blue-500 mt-0.5 mr-3 flex-shrink-0" />
                     <div className="text-sm text-blue-800">
                       <p className="font-medium mb-1">Security Tips:</p>
                       <ul className="text-xs space-y-1 text-blue-700">
@@ -235,7 +232,7 @@ export default function OTPVerification() {
                   Having trouble?{" "}
                   <a
                     href="/support"
-                    className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer"
+                    className="text-blue-500 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer"
                   >
                     Contact Support
                   </a>

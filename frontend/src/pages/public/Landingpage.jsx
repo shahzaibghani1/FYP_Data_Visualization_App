@@ -113,7 +113,7 @@ export default function LandingPage() {
             <div className="hero-text-1">
               <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
                 Transform Your Data Into
-                <span className="text-blue-600 block">Actionable Insights</span>
+                <span className="text-blue-500 block">Actionable Insights</span>
               </h1>
             </div>
 
@@ -128,7 +128,7 @@ export default function LandingPage() {
             <div className="hero-buttons">
               <div className="flex flex-wrap justify-center gap-4">
                 <button
-                  className="px-8 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 hover:shadow-xl transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium group cursor-pointer"
+                  className="px-8 py-4 bg-blue-500 text-white rounded-lg hover:bg-blue-700 hover:shadow-xl transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium group cursor-pointer"
                   onClick={() => {
                     navigate("/register");
                   }}
@@ -138,7 +138,7 @@ export default function LandingPage() {
                     →
                   </span>
                 </button>
-                <button className="px-8 py-4 border-2 border-blue-600 text-blue-600 rounded-lg hover:bg-blue-50 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium cursor-pointer">
+                <button className="px-8 py-4 border-2 border-blue-500 text-blue-500 rounded-lg hover:bg-blue-50 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium cursor-pointer">
                   Watch Demo
                 </button>
               </div>
@@ -179,10 +179,10 @@ export default function LandingPage() {
                 <div className="p-8">
                   <div className="flex items-center mb-6">
                     <div className="bg-gradient-to-br from-blue-100 to-blue-200 p-4 rounded-xl group-hover:scale-110 transition-transform duration-300">
-                      <feature.icon className="h-6 w-6 text-blue-600" />
+                      <feature.icon className="h-6 w-6 text-blue-500" />
                     </div>
                   </div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors duration-300">
+                  <h3 className="text-xl font-semibold text-gray-900 mb-3 group-hover:text-blue-500 transition-colors duration-300">
                     {feature.title}
                   </h3>
                   <p className="text-gray-600 leading-relaxed">
@@ -230,7 +230,7 @@ export default function LandingPage() {
                 ))}
               </div>
 
-              <button className="mt-8 px-8 py-4 bg-blue-600 text-white rounded-lg hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 cursor-pointer">
+              <button className="mt-8 px-8 py-4 bg-blue-500 text-white rounded-lg hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 cursor-pointer">
                 Learn More About Us
               </button>
             </div>
@@ -296,10 +296,10 @@ export default function LandingPage() {
             visualization needs.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button className="px-8 py-4 bg-blue-600 text-white hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium rounded-lg cursor-pointer">
+            <button className="px-8 py-4 bg-blue-500 text-white hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium rounded-lg cursor-pointer">
               Start Your Free Trial
             </button>
-            <button className="px-8 py-4 border-2 border-blue-600 text-blue-600 hover:bg-white hover:text-blue-600 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium rounded-lg cursor-pointer">
+            <button className="px-8 py-4 border-2 border-blue-500 text-blue-500 hover:bg-white hover:text-blue-500 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium rounded-lg cursor-pointer">
               Schedule a Demo
             </button>
           </div>

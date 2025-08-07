@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 import toast, { Toaster } from "react-hot-toast";
 import { BarChart3 } from "lucide-react";
@@ -17,6 +17,10 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    localStorage.clear();
+  }, [])
 
   // Validation functions
   const validateEmail = (email) => {
@@ -75,26 +79,32 @@ export default function Login() {
 
     try {
       const response = await axios.post(
-        `${import.meta.env.VITE_BASE_URL}/auth/login`,
+        `${import.meta.env.VITE_BASE_URL}/auth/signin`,
         {
-          email: formData.email,
+          username: formData.email,
           password: formData.password,
+        },
+        {
+          headers: {
+            "Content-Type": "application/x-www-form-urlencoded",
+          },
         }
       );
-
+      console.log(response);
+      navigate("/dashboard");
       if (response.status === 200) {
-        const { access_token } = response?.data?.result;
-        localStorage.setItem("token", access_token);
-        login(access_token);
+
+        const { token } = response?.data?.detail?.data;
+        login(token);
         // Redirect to dashboard after a short delay
         setTimeout(() => {
           setIsLoading(false);
-          toast.success("Login Successful");
+          toast.success(response?.data?.detail?.msg)
           navigate("/dashboard");
         }, 1500);
       }
     } catch (error) {
-      toast.error(error?.response?.data?.m1);
+      toast.error(error?.response?.data?.detail?.msg);
       console.error("Login error:", error);
       // Clear password on error
       setFormData(() => ({
@@ -111,11 +121,11 @@ export default function Login() {
   };
 
   const handleForgotPassword = () => {
-    navigate("/forgot-password");
+    navigate("/forget-password");
   };
 
   const handleSignUpRedirect = () => {
-    navigate("/register");
+    navigate("/sign-up");
   };
 
   return (
@@ -123,7 +133,7 @@ export default function Login() {
       <div className="min-h-screen">
         <div className="inline-block static">
           <div className="flex-shrink-0 flex items-center group cursor-pointer absolute top-8 left-10">
-            <BarChart3 className="h-8 w-8 text-blue-600 transition-transform duration-300 group-hover:scale-110" />
+            <BarChart3 className="h-8 w-8 text-blue-500 transition-transform duration-300 group-hover:scale-110" />
             <span className="ml-2 text-2xl font-bold text-gray-900">
               Insight X
             </span>
@@ -136,7 +146,7 @@ export default function Login() {
           <div className="w-full max-w-md">
             {/* Header */}
             <div className="text-center mb-8 animate-fade-in-down">
-              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-600 rounded-full mb-4 shadow-lg">
+              <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-500 rounded-full mb-4 shadow-lg">
                 <Lock className="w-8 h-8 text-white" />
               </div>
               <h1 className="text-3xl font-bold text-gray-900 mb-2">
@@ -168,11 +178,10 @@ export default function Login() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                        errors.email
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.email
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-300 hover:border-gray-400"
+                        }`}
                       placeholder="Enter your email"
                     />
                   </div>
@@ -201,17 +210,16 @@ export default function Login() {
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
-                        errors.password
-                          ? "border-red-500 bg-red-50"
-                          : "border-gray-300 hover:border-gray-400"
-                      }`}
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.password
+                        ? "border-red-500 bg-red-50"
+                        : "border-gray-300 hover:border-gray-400"
+                        }`}
                       placeholder="Enter your password"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPassword(!showPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-blue-600 transition-colors duration-200"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center cursor-pointer hover:text-blue-500 transition-colors duration-200"
                     >
                       {showPassword ? (
                         <EyeOff className="h-5 w-5 text-gray-400" />
@@ -232,7 +240,7 @@ export default function Login() {
                   <button
                     type="button"
                     onClick={handleForgotPassword}
-                    className="text-sm text-blue-600 hover:text-blue-700 hover:underline transition-colors duration-200 cursor-pointer"
+                    className="text-sm text-blue-500 hover:text-blue-700 hover:underline transition-colors duration-200 cursor-pointer"
                   >
                     Forgot your password?
                   </button>
@@ -242,11 +250,10 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${
-                    isLoading
-                      ? "bg-gray-400 cursor-not-allowed"
-                      : "bg-blue-600 hover:bg-blue-700 hover:shadow-lg active:scale-95"
-                  }`}
+                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${isLoading
+                    ? "bg-gray-400 cursor-not-allowed"
+                    : "bg-blue-500 hover:bg-blue-700 hover:shadow-lg active:scale-95"
+                    }`}
                 >
                   {isLoading ? (
                     <div className="flex items-center justify-center">
@@ -291,7 +298,7 @@ export default function Login() {
                   Don't have an account?{" "}
                   <button
                     onClick={handleSignUpRedirect}
-                    className="text-blue-600 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer"
+                    className="text-blue-500 hover:text-blue-700 hover:underline font-medium transition-colors duration-200 cursor-pointer"
                   >
                     Sign up here
                   </button>

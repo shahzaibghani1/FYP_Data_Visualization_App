@@ -10,8 +10,8 @@ export default function NavBar() {
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center group cursor-pointer">
-              <BarChart3 className="h-8 w-8 text-blue-600 transition-transform duration-300 group-hover:scale-110" />
-              <span className="ml-2 text-xl font-bold text-gray-900">
+              <BarChart3 className="h-8 w-8 text-blue-500 transition-transform duration-300 group-hover:scale-110" />
+              <span className="ml-2 text-2xl font-bold text-gray-900">
                 Insight X
               </span>
             </div>
@@ -23,10 +23,10 @@ export default function NavBar() {
                 <a
                   key={item}
                   href={`#${item.toLowerCase()}`}
-                  className="text-gray-600 hover:text-blue-600 transition-all duration-200 relative group cursor-pointer"
+                  className="text-gray-600 hover:text-blue-500 transition-all duration-200 relative group cursor-pointer"
                 >
                   {item}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-blue-500 transition-all duration-300 group-hover:w-full"></span>
                 </a>
               ))}
             </div>
@@ -34,7 +34,7 @@ export default function NavBar() {
 
           <div className="hidden md:block">
             <button
-              className="px-4 py-2 border rounded-md mr-3 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 cursor-pointer font-medium border-blue-600 text-blue-600"
+              className="px-4 py-2 border rounded-md mr-3 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 cursor-pointer font-medium border-blue-500 text-blue-500"
               onClick={() => {
                 navigate("/sign-in");
               }}
@@ -42,7 +42,7 @@ export default function NavBar() {
               Sign In
             </button>
             <button
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 cursor-pointer font-medium"
+              className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-700 hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 cursor-pointer font-medium"
               onClick={() => {
                 navigate("/sign-up");
               }}
@@ -54,7 +54,7 @@ export default function NavBar() {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-blue-600 transition-colors duration-200 cursor-pointer"
+              className="text-gray-600 hover:text-blue-500 transition-colors duration-200 cursor-pointer"
             >
               {isMenuOpen ? (
                 <X className="h-6 w-6" />
@@ -80,7 +80,7 @@ export default function NavBar() {
               <a
                 key={item}
                 href={`#${item.toLowerCase()}`}
-                className="block px-3 py-2 text-gray-600 hover:text-blue-600 hover:bg-blue-50 rounded-md transition-all duration-200 cursor-pointer"
+                className="block px-3 py-2 text-gray-600 hover:text-blue-500 hover:bg-blue-50 rounded-md transition-all duration-200 cursor-pointer"
                 style={{ animationDelay: `${index * 0.1}s` }}
                 onClick={() => setIsMenuOpen(false)}
               >
@@ -98,7 +98,7 @@ export default function NavBar() {
               Sign In
             </button>
             <button
-              className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
+              className="w-full px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200 cursor-pointer"
               onClick={() => {
                 navigate("/sign-up");
               }}

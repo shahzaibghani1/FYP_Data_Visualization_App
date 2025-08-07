@@ -56,12 +56,12 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
         # Add background task
         background_tasks.add_task(send_otp_email, email, otp)
         return {
-                "detail": {
-                    "msg": "Registered Successfully, Please Verify your account",
-                    "data": {"user_id": new_user.id},
-                    "status": 200,
-                }
-                }
+            "detail": {
+                "msg": "Registered Successfully, Please Verify your account",
+                "data": {"user_id": new_user.id},
+                "status": 200,
+            }
+        }
     except HTTPException:
         raise
 
@@ -84,7 +84,8 @@ async def signIn(
 ):
     try:
         # Check if email exists
-        user_data = db.query(User).filter(User.email == user.username.lower()).first()
+        user_data = db.query(User).filter(
+            User.email == user.username.lower()).first()
         if not user_data:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
@@ -130,7 +131,7 @@ async def signIn(
         response = Response()
         response.set_cookie(
             key="access_token",
-            value=f"Bearer {access_token}",
+            value=f"{access_token}",
             httponly=True,
             secure=True,
             samesite="lax",
@@ -204,7 +205,7 @@ async def verify_OTP(user, db: Session):
                 otp_data.used = True
                 user_data.is_verified = True
                 db.commit()
-                return APIresponse(None, "Email Verification Successful", 200)
+                return APIresponse(None, "OTP Verification Successful", 200)
 
     except HTTPException:
         raise
@@ -224,7 +225,8 @@ async def verify_OTP(user, db: Session):
 async def verify_email(user, db: Session, background_tasks: BackgroundTasks):
     try:
         # Check if email exists
-        result = db.query(User).filter(User.email == user.email.lower()).first()
+        result = db.query(User).filter(
+            User.email == user.email.lower()).first()
         if result is not None:
             otp = await generate_and_save_otp(result.id, "forget_password", db)
             background_tasks.add_task(send_otp_email, result.email, otp)
@@ -253,7 +255,8 @@ async def verify_email(user, db: Session, background_tasks: BackgroundTasks):
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
             ),
         )
-    
+
+
 async def reset_password(user, db: Session, token):
     try:
         # Check if email exists
@@ -264,10 +267,41 @@ async def reset_password(user, db: Session, token):
         find_user.password = hash_password(user.password)
         db.commit()
         return APIresponse(
-                    None,
-                    "Password Updated Successfully",
-                    200,
-                )
+            None,
+            "Password Updated Successfully",
+            200,
+        )
+    except HTTPException:
+        # Re-raise HTTPException as it's intentional
+        raise
+
+    except Exception as e:
+        # Rollback in case of any error
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=APIresponseDetail(
+                None,
+                f"An error occurred during verify_email: {str(e)}",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ),
+        )
+
+
+async def resend_otp(user, db: Session, background_tasks: BackgroundTasks):
+    try:
+        # Check if email exists
+        # payload = verify_token(token.credentials)
+        # find_user = db.query(User).filter(User.id == payload['sub']).first()
+        # if not find_user:
+        #     raise HTTPException(status_code=404, detail="User not found")
+        # find_user.password = hash_password(user.password)
+        # db.commit()
+        return APIresponse(
+            None,
+            "Password Updated Successfully",
+            200,
+        )
     except HTTPException:
         # Re-raise HTTPException as it's intentional
         raise
