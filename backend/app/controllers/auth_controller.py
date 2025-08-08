@@ -290,18 +290,45 @@ async def reset_password(user, db: Session, token):
 
 async def resend_otp(user, db: Session, background_tasks: BackgroundTasks):
     try:
-        # Check if email exists
-        # payload = verify_token(token.credentials)
-        # find_user = db.query(User).filter(User.id == payload['sub']).first()
-        # if not find_user:
-        #     raise HTTPException(status_code=404, detail="User not found")
-        # find_user.password = hash_password(user.password)
-        # db.commit()
-        return APIresponse(
-            None,
-            "Password Updated Successfully",
-            200,
+        result = (
+            db.query(Otp, User)
+            .join(User)
+            .filter(
+                User.email == user.email,
+                Otp.purpose == user.purpose,
+                Otp.used == False
+            )
+            .order_by(Otp.created_at.desc())
+            .first()
         )
+        if not result:
+            raise HTTPException(status_code=404, detail=APIresponseDetail(
+                None, "OTP not found", 404))
+        otp_data, user_data = result
+
+        if otp_data.attempts > 5:
+            raise HTTPException(status_code=429, detail=APIresponseDetail(
+                None, "Too many attempts", 429))
+
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
+        diff = now - otp_data.created_at
+        seconds = diff.total_seconds()
+        if seconds < 300:
+            remaining_seconds = 300 - int(seconds)
+            minutes = remaining_seconds // 60
+            seconds = remaining_seconds % 60
+            wait_time = f"{minutes:02d} minutes and {seconds:02d} seconds"
+            raise HTTPException(status_code=400, detail=APIresponseDetail(
+                None, f"Please wait {wait_time} before requesting a new OTP", 400))
+
+        otp_data.increment_attempts(db)
+        otp_data.created_at = now
+        otp_data.expires_at = now + timedelta(minutes=10)
+        db.commit()
+        db.refresh(otp_data)
+        background_tasks.add_task(
+            send_otp_email, user.email, otp_data.otp_code)
+        return APIresponse(None, "OTP Resend Successfully", 200)
     except HTTPException:
         # Re-raise HTTPException as it's intentional
         raise

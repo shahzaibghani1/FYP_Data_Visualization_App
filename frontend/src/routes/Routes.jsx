@@ -6,6 +6,7 @@ import Login from "../pages/public/Login";
 import ProtectedRoute from "./ProtectedRoutes";
 import Dashboard from "../pages/private/Dashboard";
 import ForgetPassword from "../pages/public/ForgetPassword";
+import ResetPassword from "../pages/public/ResetPassword";
 
 const AppRoutes = () => {
   return (
@@ -15,6 +16,7 @@ const AppRoutes = () => {
       <Route path="/otp-verify" element={<OTPverification />}></Route>
       <Route path="/sign-in" element={<Login />}></Route>
       <Route path="/forget-password" element={<ForgetPassword />}></Route>
+      <Route path="/reset-password" element={<ResetPassword />}></Route>
       <Route
         path="/dashboard"
         element={

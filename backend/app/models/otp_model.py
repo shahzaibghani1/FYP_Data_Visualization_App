@@ -30,6 +30,8 @@ class Otp(Base):
     def is_expired(self):
         return datetime.now(timezone.utc) > self.expires_at
 
-    def increment_attempts(self):
+    def increment_attempts(self,db):
         self.attempts += 1
-        return self.attempts
+        db.add(self)
+        db.commit()
+        db.refresh(self)

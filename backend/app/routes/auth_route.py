@@ -60,4 +60,5 @@ async def reset_password(user: auth_schema.AuthResetPassword, db: Session = Depe
 
 @router.post("/resend-otp")
 async def resend_otp(user: auth_schema.AuthResendOTP, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
-    return await auth_controller.resend_otp(user, db, background_tasks)
+    data = await auth_controller.resend_otp(user, db, background_tasks)
+    return JSONResponse(content=data, status_code=status.HTTP_200_OK, background=background_tasks)

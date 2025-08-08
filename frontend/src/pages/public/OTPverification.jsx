@@ -94,7 +94,14 @@ export default function OTPVerification() {
 
       if (response?.status == 200) {
         toast.success(response?.data?.detail?.msg);
-        navigate("/sign-in")
+        if (purpose == "verify") {
+          navigate("/sign-in")
+        } else if (purpose == "forget_password") {
+          localStorage.removeItem("otp-verify")
+          localStorage.setItem("token", response?.data?.detail?.data.token)
+          navigate("/reset-password")
+        }
+
       }
     } catch (error) {
       toast.error(error?.response?.data?.detail?.msg)
@@ -107,20 +114,26 @@ export default function OTPVerification() {
 
   const handleResendOTP = async () => {
     try {
-      await toast.promise(
-        axios.post(`${import.meta.env.VITE_BASE_URL}/auth/resend-otp`),
+      const response = await toast.promise(
+        axios.post(`${import.meta.env.VITE_BASE_URL}/auth/resend-otp`, {
+          email: email,
+          purpose: purpose
+        }),
         {
           loading: "Resending OTP...",
-          // success: "OTP sent successfully!",
-          // error: "Failed to resend OTP. Please try again.",
         }
       );
-
-      // Clear current OTP
+      if (response?.status == 200) {
+        toast.success(response?.data?.detail?.msg);
+      }
       setOtp(["", "", "", "", "", ""]);
       inputRefs.current[0]?.focus();
     } catch (error) {
-      console.error("Resend OTP error:", error);
+      toast.error(error?.response?.data?.detail?.msg)
+      console.error("OTP verification error:", error);
+      setOtp(["", "", "", "", "", ""]);
+      inputRefs.current[0]?.focus();
+      setIsLoading(false);
     }
   };
 
