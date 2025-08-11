@@ -73,10 +73,22 @@ Before running the project, ensure you have:
    ```
 
 5. **Run the FastAPI server**
+
    ```bash
    uvicorn app.main:app --reload
    ```
+
    📄 API docs: [http://localhost:8000/docs](http://localhost:8000/docs)
+
+6. **If you do any change in the models, make sure to run the commands below to update it in the database structure**
+
+   ```bash
+   alembic revision --autogenerate -m "describe your change here"
+   ```
+
+   ```
+   alembic upgrade head
+   ```
 
 ---
 
