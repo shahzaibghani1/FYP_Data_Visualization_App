@@ -4,9 +4,11 @@ import RegisterPage from "../pages/public/Register";
 import OTPverification from "../pages/public/OTPverification";
 import Login from "../pages/public/Login";
 import ProtectedRoute from "./ProtectedRoutes";
-import Dashboard from "../pages/private/Dashboard";
+import DashboardLayout from "../pages/private/Dashboard";
 import ForgetPassword from "../pages/public/ForgetPassword";
 import ResetPassword from "../pages/public/ResetPassword";
+import MainContent from "../Components/MainContent";
+import SearchDemo from "../Components/SearchDemo";
 
 const AppRoutes = () => {
   return (
@@ -21,10 +23,13 @@ const AppRoutes = () => {
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <Dashboard />
+            <DashboardLayout />
           </ProtectedRoute>
         }
-      />
+      >
+        <Route index element={<MainContent />}></Route>
+        <Route path="search" element={<SearchDemo />}></Route>
+      </Route>
     </Routes>
   );
 };

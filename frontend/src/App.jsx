@@ -1,15 +1,20 @@
 import { BrowserRouter } from "react-router";
 import { AuthProvider } from "./context/AuthContext";
-import AppRoutes from "./Routes/Routes";
+import AppRoutes from "./routes/Routes";
+import "@mantine/core/styles.css";
+
+import { MantineProvider } from "@mantine/core";
 
 function App() {
   return (
     <>
-      <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
-      </AuthProvider>
+      <MantineProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </AuthProvider>
+      </MantineProvider>
     </>
   );
 }

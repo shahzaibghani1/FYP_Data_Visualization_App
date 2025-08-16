@@ -1,8 +1,9 @@
 @import "tailwindcss";
+@plugin "daisyui";
+
 
 @layer theme {
   .primary {
     background-color: brown;
   }
 }
-
