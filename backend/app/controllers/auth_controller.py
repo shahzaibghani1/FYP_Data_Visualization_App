@@ -51,14 +51,14 @@ async def signUp(user, db: Session, background_tasks: BackgroundTasks):
         db.refresh(new_user)
 
         # Generate and store OTP
-        otp = await generate_and_save_otp(new_user.id, "verify", db)
+        otp = await generate_and_save_otp(new_user.user_id, "verify", db)
 
         # Add background task
         background_tasks.add_task(send_otp_email, email, otp)
         return {
             "detail": {
                 "msg": "Registered Successfully, Please Verify your account",
-                "data": {"user_id": new_user.id},
+                "data": {"user_id": new_user.user_id},
                 "status": 200,
             }
         }
@@ -125,7 +125,7 @@ async def signIn(
             )
         expire = datetime.now(timezone.utc) + timedelta(days=1)
         access_token = create_access_token(
-            data={"sub": str(user_data.id)}, expire=expire
+            data={"user_id": str(user_data.user_id), "name": user_data.name}, expire=expire
         )
 
         response = Response()
@@ -138,7 +138,7 @@ async def signIn(
             max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         )
         return APIresponse(
-            {"token": access_token, "user_id": str(user_data.id)},
+            {"token": access_token, "user_id": str(user_data.user_id), "name": user_data.name},
             "Login Successful",
             200,
         )
@@ -190,7 +190,7 @@ async def verify_OTP(user, db: Session):
                 db.commit()
                 expire = datetime.now(timezone.utc) + timedelta(minutes=15)
                 access_token = create_access_token(
-                    data={"sub": str(user_data.id)}, expire=expire
+                    data={"user_id": str(user_data.user_id)}, expire=expire
                 )
                 payload = verify_token(access_token)
                 print(payload)
@@ -261,7 +261,7 @@ async def reset_password(user, db: Session, token):
     try:
         # Check if email exists
         payload = verify_token(token.credentials)
-        find_user = db.query(User).filter(User.id == payload['sub']).first()
+        find_user = db.query(User).filter(User.user_id == payload['user_id']).first()
         if not find_user:
             raise HTTPException(status_code=404, detail="User not found")
         find_user.password = hash_password(user.password)

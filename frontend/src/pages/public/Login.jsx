@@ -140,7 +140,7 @@ export default function Login() {
           </div>
         </div>
 
-        <div className=" bg-white flex items-center justify-center p-0 mt-20">
+        <div className=" bg-white min-h-screen flex items-center justify-center p-0">
           <Toaster position="top-center" />
 
           <div className="w-full max-w-md">
@@ -149,7 +149,7 @@ export default function Login() {
               <div className="inline-flex items-center justify-center w-16 h-16 bg-blue-500 rounded-full mb-4 shadow-lg">
                 <Lock className="w-8 h-8 text-white" />
               </div>
-              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+              <h1 className="text-2xl font-bold text-gray-900 mb-2">
                 Welcome Back
               </h1>
               <p className="text-gray-600">

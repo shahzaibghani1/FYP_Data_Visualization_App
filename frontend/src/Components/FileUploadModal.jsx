@@ -3,11 +3,17 @@ import axios from "axios";
 import { Plus } from "lucide-react";
 import { Toaster, toast } from "react-hot-toast";
 import { Tooltip } from "react-tooltip";
+import { getToken } from "../utils/storage";
+import { useFiles } from "../hooks/useFiles";
+import { useAuth } from "../context/AuthContext";
 
-export default function FileUploadModal({ isCollapsed }) {
+export default function FileUploadModal({ isCollapsed, refreshFiles }) {
   const [isOpen, setIsOpen] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState([]);
+  const token = getToken();
+  const { user } = useAuth();
 
+  const { getFiles } = useFiles(user?.user_id);
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
 
@@ -41,16 +47,20 @@ export default function FileUploadModal({ isCollapsed }) {
 
     try {
       const response = await axios.post(
-        "http://localhost:8000/data/upload", // 🔗 Your FastAPI endpoint
+        "http://localhost:8000/data/upload",
         formData,
         {
           headers: {
+            Authorization: `Bearer ${token}`,
             "Content-Type": "multipart/form-data",
           },
         }
       );
       toast.success("Upload successful!");
       console.log(response.data);
+
+      await refreshFiles(); // 🔥 Refresh Sidebar here
+
       setIsOpen(false);
       setSelectedFiles([]);
     } catch (error) {
@@ -69,7 +79,7 @@ export default function FileUploadModal({ isCollapsed }) {
         className={`btn rounded-lg bg-blue-500 text-white w-full ${
           isCollapsed ? "justify-center" : "justify-start px-4"
         }`}
-        data-tooltip-id="file-tooltip"
+        data-tooltip-id={`${isCollapsed ? `file-tooltip` : ``}`}
         data-tooltip-content="Add Data"
       >
         <Plus className="h-4 w-4" strokeWidth={3} />

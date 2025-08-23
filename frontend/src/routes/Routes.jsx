@@ -7,8 +7,9 @@ import ProtectedRoute from "./ProtectedRoutes";
 import DashboardLayout from "../pages/private/Dashboard";
 import ForgetPassword from "../pages/public/ForgetPassword";
 import ResetPassword from "../pages/public/ResetPassword";
-import MainContent from "../Components/MainContent";
+import WelcomeDashboard from "../pages/private/WelcomeDashboard";
 import SearchDemo from "../Components/SearchDemo";
+import DataFileViewer from "../pages/private/DataFileViewer";
 
 const AppRoutes = () => {
   return (
@@ -27,7 +28,8 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       >
-        <Route index element={<MainContent />}></Route>
+        <Route index element={<WelcomeDashboard />}></Route>
+        <Route path="file/:file_id" element={<DataFileViewer />}></Route>
         <Route path="search" element={<SearchDemo />}></Route>
       </Route>
     </Routes>

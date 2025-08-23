@@ -1,6 +1,5 @@
 import { useState } from "react";
 import Sidebar from "../../Components/Sidebar";
-import MainContent from "../../Components/MainContent";
 import SearchBar from "../../Components/SearchBar";
 import FileUploadModal from "../../Components/FileUploadModal";
 import { Button } from "@mantine/core";
@@ -9,74 +8,7 @@ import { Outlet } from "react-router";
 export default function DashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [activeDataFile, setActiveDataFile] = useState(null);
-  const [dataFiles, setDataFiles] = useState([
-    {
-      id: 1,
-      name: "Sales Data Q1 2024",
-      uploadDate: "2024-01-15",
-      size: "2.3 MB",
-    },
-    {
-      id: 2,
-      name: "Customer Analytics",
-      uploadDate: "2024-01-10",
-      size: "1.8 MB",
-    },
-    {
-      id: 3,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 4,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 5,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 6,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 7,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 8,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 9,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 10,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-    {
-      id: 3,
-      name: "Marketing Metrics",
-      uploadDate: "2024-01-08",
-      size: "3.1 MB",
-    },
-  ]);
+
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -109,7 +41,6 @@ export default function DashboardLayout() {
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-        dataFiles={dataFiles}
         activeDataFile={activeDataFile}
         onDataFileClick={handleDataFileClick}
         onAddDataClick={() => setIsUploadModalOpen(true)}
@@ -117,7 +48,7 @@ export default function DashboardLayout() {
 
       <div
         className={`flex-1 flex flex-col transition-all duration-300 ${
-          isSidebarCollapsed ? "ml-16" : "ml-80"
+          isSidebarCollapsed ? "ml-18" : "ml-[22%]"
         }`}
       >
         <Outlet />
