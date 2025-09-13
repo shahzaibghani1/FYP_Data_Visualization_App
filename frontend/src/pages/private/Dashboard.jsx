@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "../../Components/Sidebar";
 import SearchBar from "../../Components/SearchBar";
 import FileUploadModal from "../../Components/FileUploadModal";
-import { Button } from "@mantine/core";
+import { Button, isColorValid } from "@mantine/core";
 import { Outlet } from "react-router";
 
 export default function DashboardLayout() {
@@ -11,6 +11,20 @@ export default function DashboardLayout() {
 
   const [isUploadModalOpen, setIsUploadModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth <= 1024) {
+        // lg breakpoint in Tailwind
+        setIsSidebarCollapsed(true);
+      } else {
+        setIsSidebarCollapsed(false);
+      }
+    };
+
+    handleResize(); // call on mount
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   const handleFileUpload = (newFile) => {
     const fileData = {
@@ -40,7 +54,9 @@ export default function DashboardLayout() {
     <div className="h-screen bg-gray-50 flex">
       <Sidebar
         isCollapsed={isSidebarCollapsed}
-        onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+        onToggleCollapse={() => {
+          setIsSidebarCollapsed(!isSidebarCollapsed);
+        }}
         activeDataFile={activeDataFile}
         onDataFileClick={handleDataFileClick}
         onAddDataClick={() => setIsUploadModalOpen(true)}
@@ -51,7 +67,7 @@ export default function DashboardLayout() {
           isSidebarCollapsed ? "ml-18" : "ml-[22%]"
         }`}
       >
-        <Outlet />
+        <Outlet context={{ isSidebarCollapsed }} />
       </div>
 
       <style jsx>{`

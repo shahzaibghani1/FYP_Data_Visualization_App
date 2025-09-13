@@ -20,7 +20,7 @@ export default function Login() {
 
   useEffect(() => {
     localStorage.clear();
-  }, [])
+  }, []);
 
   // Validation functions
   const validateEmail = (email) => {
@@ -93,15 +93,12 @@ export default function Login() {
       console.log(response);
       navigate("/dashboard");
       if (response.status === 200) {
-
         const { token } = response?.data?.detail?.data;
         login(token);
         // Redirect to dashboard after a short delay
-        setTimeout(() => {
-          setIsLoading(false);
-          toast.success(response?.data?.detail?.msg)
-          navigate("/dashboard");
-        }, 1500);
+        setIsLoading(false);
+        toast.success(response?.data?.detail?.msg);
+        navigate("/dashboard");
       }
     } catch (error) {
       toast.error(error?.response?.data?.detail?.msg);
@@ -178,10 +175,11 @@ export default function Login() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.email
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-300 hover:border-gray-400"
-                        }`}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+                        errors.email
+                          ? "border-red-500 bg-red-50"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
                       placeholder="Enter your email"
                     />
                   </div>
@@ -210,10 +208,11 @@ export default function Login() {
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.password
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-300 hover:border-gray-400"
-                        }`}
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+                        errors.password
+                          ? "border-red-500 bg-red-50"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
                       placeholder="Enter your password"
                     />
                     <button
@@ -250,10 +249,11 @@ export default function Login() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${isLoading
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-500 hover:bg-blue-700 hover:shadow-lg active:scale-95"
-                    }`}
+                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${
+                    isLoading
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-blue-500 hover:bg-blue-700 hover:shadow-lg active:scale-95"
+                  }`}
                 >
                   {isLoading ? (
                     <div className="flex items-center justify-center">

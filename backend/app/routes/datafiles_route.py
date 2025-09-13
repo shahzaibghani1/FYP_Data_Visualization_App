@@ -18,7 +18,6 @@ router = APIRouter(prefix="/data", tags=["Data Ingestion"])
 UPLOAD_DIR = "data_files"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-
 @router.post("/upload")
 async def upload_files(files: List[UploadFile] = File(...), db: Session = Depends(get_db), token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
     return await datafiles_controller.uploadDataFiles(files, db,token)

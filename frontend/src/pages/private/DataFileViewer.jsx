@@ -1,19 +1,28 @@
-import React, { useEffect, useState } from "react";
-import axios from "axios";
-import { useParams, useLocation } from "react-router";
+import React, { useMemo, useEffect, useState } from "react";
+import { MaterialReactTable } from "material-react-table";
 import { getToken } from "../../utils/storage";
+import { useParams, useLocation } from "react-router";
+import axios from "axios";
+import { motion } from "framer-motion";
+import { TextField, Button, Box } from "@mui/material";
+import SearchIcon from "@mui/icons-material/Search";
+import SearchBar from "../../Components/SearchBar";
+import { useOutletContext } from "react-router";
 
 const DataFileViewer = () => {
-  const { file_id } = useParams(); // Get path parameter
-  const location = useLocation();
-  const data = location?.state.file;
-  const token = getToken();
-  const [tableData, setTableData] = useState([]);
+  const { isSidebarCollapsed } = useOutletContext();
+
+  const { file_id } = useParams();
+  const [data, setData] = useState([]);
   const [columns, setColumns] = useState([]);
+  const [query, setQuery] = useState("");
+  const [queryResponse, setQueryResponse] = useState([]);
+  console.log(columns);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
+        const token = getToken();
         const res = await axios.get(
           `http://localhost:8000/data/files/${file_id}`,
           {
@@ -22,13 +31,18 @@ const DataFileViewer = () => {
             },
           }
         );
-        const data = res?.data?.detail?.data;
-        console.log(data);
 
-        if (data.length > 0) {
-          setColumns(Object.keys(data[0])); // Get column names dynamically
+        const rows = res.data.detail?.data || [];
+        setData(rows);
+
+        if (rows.length > 0) {
+          setColumns(
+            Object.keys(rows[0]).map((key) => ({
+              accessorKey: key,
+              header: key.charAt(0).toUpperCase() + key.slice(1),
+            }))
+          );
         }
-        setTableData(data);
       } catch (error) {
         console.error("Error fetching file data:", error);
       }
@@ -37,37 +51,108 @@ const DataFileViewer = () => {
     fetchData();
   }, [file_id]);
 
+  const handleSearch = async () => {
+    if (!query.trim()) return;
+    try {
+      const token = getToken();
+      const res = await axios.post(
+        `${import.meta.env.VITE_BASE_URL}/query/ask`,
+        { file_id: file_id, query: query }, // send query in body
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      // Suppose API returns filtered rows
+      console.log(res);
+      setQueryResponse(res.data.detail?.data || []);
+    } catch (error) {
+      console.error("Error performing search:", error);
+    }
+  };
+
+  const memoColumns = useMemo(() => columns, [columns]);
+  const memoData = useMemo(() => data, [data]);
+  const handleQuerySubmit = () => {
+    console.log("Run natural language query:", query);
+    // 🔥 Here you can call your API
+  };
+
   return (
-    <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">File Data</h2>
-      <div className="overflow-x-auto">
-        <table className="table-auto border-collapse border border-gray-300 w-full">
-          <thead>
-            <tr>
-              {columns.map((col) => (
-                <th
-                  key={col}
-                  className="border border-gray-300 px-4 py-2 bg-gray-100"
-                >
-                  {col}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {tableData.map((row, idx) => (
-              <tr key={idx}>
-                {columns.map((col) => (
-                  <td key={col} className="border border-gray-300 px-4 py-2">
-                    {row[col]}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <>
+      <div className="tabs tabs-border">
+        <input
+          type="radio"
+          name="my_tabs_3"
+          className="tab"
+          aria-label="Data Table"
+          defaultChecked
+        />
+        <div className="tab-content">
+          <div className="flex flex-col">
+            <div className="">
+              <MaterialReactTable
+                columns={memoColumns}
+                data={memoData}
+                enableFullScreenToggle
+                enableDensityToggle
+                enableColumnFilters
+                enableGlobalFilter
+                enablePagination
+                enableStickyHeader
+                muiTopToolbarProps={{
+                  sx: {
+                    "& .MuiBox-root": {
+                      justifyContent: "flex-start !important", // force everything left
+                    },
+                  },
+                }}
+              />
+            </div>
+          </div>
+        </div>
+        <input
+          type="radio"
+          name="my_tabs_3"
+          className="tab"
+          aria-label="Smart Query"
+        />
+        <div className="tab-content">
+          <div
+            className="fixed bottom-0 z-10 transition-all duration-300"
+            style={{
+              left: isSidebarCollapsed ? "64px" : "20%",
+              width: isSidebarCollapsed ? "calc(100% - 64px)" : "80%",
+            }}
+          >
+            <SearchBar
+              query={query}
+              setQuery={setQuery}
+              onSearch={handleSearch}
+            />
+          </div>
+        </div>
+        <input
+          type="radio"
+          name="my_tabs_3"
+          className="tab"
+          aria-label="Visualize Data"
+        />
+        <div className="tab-content">
+          <div
+            className="fixed bottom-0 z-10 transition-all duration-300"
+            style={{
+              left: isSidebarCollapsed ? "64px" : "20%",
+              width: isSidebarCollapsed ? "calc(100% - 64px)" : "80%",
+            }}
+          >
+            <SearchBar />
+          </div>
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

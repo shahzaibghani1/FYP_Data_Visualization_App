@@ -152,7 +152,7 @@ export default function Sidebar({
                       : "text-gray-400"
                   }`}
                 />
-                <div className="ml-4 flex flex-col items-start">
+                <div className="ml-4 flex flex-col items-start ">
                   <p
                     className={`text-sm font-medium ${
                       activeFileId === file.file_id
@@ -180,7 +180,7 @@ export default function Sidebar({
       >
         <label
           tabIndex={0}
-          className="btn justify-start bg-white border-none hover:bg-gray-100 w-full h-10"
+          className="btn justify-start bg-white border-none hover:bg-gray-100 w-full h-16"
         >
           <div className="flex items-center gap-2 text-md">
             <div className="avatar">
