@@ -1,5 +1,6 @@
 from sqlalchemy import Column, String, DateTime, ForeignKey, BigInteger, Enum, Text
 from sqlalchemy.dialects.mysql import CHAR
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import relationship, Session
 from datetime import datetime, timezone
 from app.core.database import Base
@@ -33,7 +34,7 @@ class DataFile(Base):
     file_type = Column(String(300), nullable=True)             # mime type or extension
     file_size = Column(BigInteger, nullable=False)            # in bytes
     description = Column(String(1000), nullable=True, default=None)
-    file_data = Column(Text)
+    file_data = Column(JSONB, nullable=False)
 
     # Upload info
     upload_date = Column(

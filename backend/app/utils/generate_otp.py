@@ -5,11 +5,14 @@ import random
 from datetime import datetime, timedelta, timezone
 from app.models import otp_model
 import logging
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import and_, desc
 
 logger = logging.getLogger(__name__)
 
 
-async def generate_and_save_otp(user_id: int, purpose: str, db: Session):
+async def generate_and_save_otp(user_id: str, purpose: str, db: AsyncSession):
     try:
         otp = f"{random.randint(100000, 999999)}"
         otp_entry = {
@@ -20,10 +23,10 @@ async def generate_and_save_otp(user_id: int, purpose: str, db: Session):
         }
         new_otp = otp_model.Otp(**otp_entry)
         db.add(new_otp)
-        db.commit()
-        db.refresh(new_otp)  # optional, in case you want the ID or timestamp
+        await db.commit()
+        await db.refresh(new_otp)  # optional, in case you want the ID or timestamp
         return otp
     except Exception as e:
-        db.rollback()
-        logger.error(f"Error generating OTP for user_id={user_id}: {str(e)}")
+        await db.rollback()
+        print(f"Error generating OTP for user_id={user_id}: {str(e)}")
         raise Exception("Failed to generate OTP. Please try again.")

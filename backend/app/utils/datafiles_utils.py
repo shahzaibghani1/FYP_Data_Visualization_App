@@ -6,33 +6,32 @@ from fastapi import UploadFile, HTTPException
 from app.models.filesMetadata_model import DataFile, FileStatus
 import pandas as pd
 import json
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import and_, desc
 
 
 UPLOAD_DIR = "data_files"
 
 
-def process_file(file, filename: str) -> str:
-    """
-    Reads a file (.csv, .xlsx, .json) and returns its content as a JSON string.
-    Handles CSV errors gracefully by skipping bad lines.
-    """
+def process_file(file, filename: str):
     file_ext = filename.split('.')[-1].lower()
-    
+
     try:
         if file_ext == "csv":
-            # Allow parsing even if rows have extra/missing fields
             df = pd.read_csv(file, on_bad_lines='skip', engine='python')
+            df = df.dropna(how="all")  # ✅ remove empty rows
+            return json.loads(df.to_json(orient="records"))
         elif file_ext in ["xlsx", "xls"]:
             df = pd.read_excel(file)
+            df = df.dropna(how="all")  # ✅ remove empty rows
+            return json.loads(df.to_json(orient="records"))
         elif file_ext == "json":
-            data = json.load(file)
-            return json.dumps(data)  # Already JSON
+            return json.load(file)  # already dict/list
         else:
             raise ValueError("Unsupported file type")
     except Exception as e:
         raise ValueError(f"Error processing file: {str(e)}")
-
-    return df.to_json(orient="records")
 
 
 def save_file_to_disk(file: UploadFile, user_id: str):
@@ -54,8 +53,8 @@ def save_file_to_disk(file: UploadFile, user_id: str):
     return stored_filename, json_data
 
 
-def create_file_record(
-    db: Session,
+async def create_file_record(
+    db: AsyncSession,
     user_id: str,
     original_filename: str,
     stored_filename: str,
@@ -71,15 +70,15 @@ def create_file_record(
         file_size=file_size,
         file_type=file_type,
         status=FileStatus.active,
-        file_data=file_data,  # ✅ store processed data
+        file_data= file_data,  # ✅ store processed data
     )
     db.add(new_file)
-    db.commit()
-    db.refresh(new_file)
+    await db.commit()
+    await db.refresh(new_file)
     return new_file
 
 
-def handle_file_uploads(db: Session, files: list[UploadFile], user_id: str):
+async def handle_file_uploads(db: AsyncSession, files: list[UploadFile], user_id: str):
     """Validate, save files, and insert DB records."""
     if len(files) > 5:
         raise HTTPException(status_code=400, detail="Maximum 5 files allowed at a time")
@@ -98,7 +97,7 @@ def handle_file_uploads(db: Session, files: list[UploadFile], user_id: str):
         ext = ext.lstrip(".")
         file_type = ext or file.content_type
 
-        file_record = create_file_record(
+        file_record = await create_file_record(
             db, user_id, file.filename, stored_filename, file_size, file_type, json_data
         )
 

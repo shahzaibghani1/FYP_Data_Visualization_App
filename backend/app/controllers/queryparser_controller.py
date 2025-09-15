@@ -31,11 +31,25 @@ from typing import List
 from fastapi import UploadFile, File
 import os
 import shutil
-from app.utils.datafiles_utils import handle_file_uploads, save_file_to_disk, create_file_record
+from app.utils.queryparser_utils import get_file_data_sample, analyze_json_schema, build_ultimate_prompt, call_ollama_model,validate_sql_query, execute_sql_query, call_gemini_model
 import json
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import and_, desc, text
+import requests
+from fastapi import FastAPI, HTTPException
 
 
-async def askQuery(query: QueryAsk, db: Session, token):
-    print(query.file_id)
-    print(query.query)
-    return APIresponse(None, "Received", 200)
+async def askQuery(query: QueryAsk, db: AsyncSession, token):
+    sample = await get_file_data_sample(query.file_id, db)
+    sample_description = analyze_json_schema(sample)
+    schema_description = "\n".join(sample_description)
+    prompt = build_ultimate_prompt(query.query, schema_description)
+    sqlQuery = await call_gemini_model(prompt)
+    print(sqlQuery)
+    validated_query = validate_sql_query(sqlQuery)
+    if validated_query['valid'] == True:
+        query_data = await execute_sql_query(db,validated_query['cleaned_sql'])
+        print(query_data)
+        return APIresponse(sample, "Success", 200)
+    return APIresponse({}, "Error", 400)

@@ -32,16 +32,19 @@ import os
 import shutil
 from app.utils.datafiles_utils import handle_file_uploads, save_file_to_disk, create_file_record
 import json
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import and_, desc
 
 UPLOAD_DIR = "data_files"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-async def uploadDataFiles(files: List[UploadFile], db:Session, token):
+async def uploadDataFiles(files: List[UploadFile], db:AsyncSession, token):
     try:
         # Check if email exists
-        user = get_current_user(token.credentials, db)
+        user = await get_current_user(token.credentials, db)
         userData = model_to_dict(user)
-        uploaded_files = handle_file_uploads(db, files, userData['user_id'])
+        uploaded_files = await handle_file_uploads(db, files, userData['user_id'])
         return APIresponse(None, "Files Upload Successfully", 200)
     except HTTPException:
         # Re-raise HTTPException as it's intentional
@@ -49,7 +52,7 @@ async def uploadDataFiles(files: List[UploadFile], db:Session, token):
 
     except Exception as e:
         # Rollback in case of any error
-        db.rollback()
+        await db.rollback()
         print(str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -60,22 +63,36 @@ async def uploadDataFiles(files: List[UploadFile], db:Session, token):
             ),
         )
     
-async def getUserFiles(db:Session, token):
+async def getUserFiles(db:AsyncSession, token):
     try:
         # Check if email exists
-        user = get_current_user(token.credentials, db)
+        user = await get_current_user(token.credentials, db)
         userData = model_to_dict(user)
-        result = db.query(DataFile).filter(DataFile.user_id == userData["user_id"],DataFile.status == "active").order_by(asc(DataFile.upload_date)).all()
-    # Convert list of SQLAlchemy models to list of dicts
-        files = [model_to_dict(file) for file in result]
-        return APIresponse(files, "Files Fetched Successfully", 200)
+       # Query user files
+        stmt = (
+            select(DataFile)
+            .where(
+                DataFile.user_id == userData["user_id"],
+                DataFile.status == "active",
+            )
+            .order_by(asc(DataFile.upload_date))
+        )
+        result = await db.execute(stmt)
+
+        # Extract all rows (scalars for model objects)
+        files = result.scalars().all()
+
+        # Convert models to dicts
+        files_dict = [model_to_dict(file) for file in files]
+
+        return APIresponse(files_dict, "Files Fetched Successfully", 200)
     except HTTPException:
         # Re-raise HTTPException as it's intentional
         raise
 
     except Exception as e:
         # Rollback in case of any error
-        db.rollback()
+        await db.rollback()
         print(str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -86,16 +103,16 @@ async def getUserFiles(db:Session, token):
             ),
         )
     
-
-async def getFileData(file_id,db:Session, token):
+async def getFileData(file_id,db:AsyncSession, token):
     try:
-        user = get_current_user(token.credentials, db)
+        user = await get_current_user(token.credentials, db)
         if not user:
             raise HTTPException(status_code=404, detail="User not found")
-        file_record = db.query(DataFile).filter(DataFile.file_id == file_id).first()
+        file_record_query = await db.execute(select(DataFile).where(DataFile.file_id==file_id))
+        file_record = file_record_query.scalar_one_or_none()
         if not file_record:
             raise HTTPException(status_code=404, detail="File not found")
-        data = json.loads(file_record.file_data)
+        data = file_record.file_data
         return APIresponse(data, "File Data Fetched Successfully", 200)
     except HTTPException:
         # Re-raise HTTPException as it's intentional
@@ -103,7 +120,7 @@ async def getFileData(file_id,db:Session, token):
 
     except Exception as e:
         # Rollback in case of any error
-        db.rollback()
+        await db.rollback()
         print(str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -114,16 +131,17 @@ async def getFileData(file_id,db:Session, token):
             ),
         )
     
-async def deleteFileData(file_id,db:Session, token):
+async def deleteFileData(file_id,db:AsyncSession, token):
     try:
-        file_record = db.query(DataFile).filter(DataFile.file_id == file_id).first()
+        file_record_query = await db.execute(select(DataFile).where(DataFile.file_id == file_id))
+        file_record = file_record_query.scalar_one_or_none()
         if not file_record:
             raise HTTPException(status_code=404, detail="File not found")
         if file_record.status == FileStatus.deleted:
             raise HTTPException(status_code=400, detail="File already deleted")
         file_record.status = FileStatus.deleted
-        db.commit()
-        db.refresh(file_record)
+        await db.commit()
+        await db.refresh(file_record)
 
     except HTTPException:
         # Re-raise HTTPException as it's intentional
@@ -131,7 +149,7 @@ async def deleteFileData(file_id,db:Session, token):
 
     except Exception as e:
         # Rollback in case of any error
-        db.rollback()
+        await db.rollback()
         print(str(e))
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

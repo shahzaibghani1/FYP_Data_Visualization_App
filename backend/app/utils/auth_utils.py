@@ -8,6 +8,9 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.models.user_model import User
 import bcrypt
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import and_, desc
 
 
 # OAuth2 scheme
@@ -52,9 +55,11 @@ def verify_token(token: str = Depends(oauth2_scheme)):
         raise credentials_exception
 
 
-def get_current_user(
-    token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)
+async def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: AsyncSession = Depends(get_db)
 ):
+    # Decode token
     payload = verify_token(token)
     user_id: str = payload.get("user_id")
     if user_id is None:
@@ -63,7 +68,11 @@ def get_current_user(
             detail="Invalid authentication credentials",
         )
 
-    user = db.query(User).filter(User.user_id == user_id).first()
+    # Async query
+    result = await db.execute(select(User).where(User.user_id == user_id))
+    user = result.scalars().first()
+
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
+
     return user

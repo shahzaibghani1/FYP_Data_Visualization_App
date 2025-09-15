@@ -9,7 +9,6 @@ export default function SearchBar({ query, setQuery, onSearch }) {
   const [isListening, setIsListening] = useState(false);
 
   const handleSubmit = (e) => {
-    e.preventDefault();
     onSearch();
   };
 

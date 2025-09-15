@@ -17,7 +17,6 @@ const DataFileViewer = () => {
   const [columns, setColumns] = useState([]);
   const [query, setQuery] = useState("");
   const [queryResponse, setQueryResponse] = useState([]);
-  console.log(columns);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -31,6 +30,7 @@ const DataFileViewer = () => {
             },
           }
         );
+        console.log(res);
 
         const rows = res.data.detail?.data || [];
         setData(rows);
@@ -52,12 +52,15 @@ const DataFileViewer = () => {
   }, [file_id]);
 
   const handleSearch = async () => {
+    console.log(query);
+
+    const searchQuery = query;
     if (!query.trim()) return;
     try {
       const token = getToken();
       const res = await axios.post(
         `${import.meta.env.VITE_BASE_URL}/query/ask`,
-        { file_id: file_id, query: query }, // send query in body
+        { file_id: file_id, query: searchQuery }, // send query in body
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -148,7 +151,11 @@ const DataFileViewer = () => {
               width: isSidebarCollapsed ? "calc(100% - 64px)" : "80%",
             }}
           >
-            <SearchBar />
+            <SearchBar
+              query={query}
+              setQuery={setQuery}
+              onSearch={handleSearch}
+            />
           </div>
         </div>
       </div>

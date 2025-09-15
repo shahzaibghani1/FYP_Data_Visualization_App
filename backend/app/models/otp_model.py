@@ -4,6 +4,7 @@ from sqlalchemy.orm import relationship
 from datetime import datetime, timezone
 from app.core.database import Base
 import enum
+from sqlalchemy.ext.asyncio import AsyncSession
 
 
 class OtpPurpose(str, enum.Enum):
@@ -30,13 +31,13 @@ class Otp(Base):
     attempts = Column(Integer, default=0, nullable=False)  # Added attempts column
 
     # Relationship back to User
-    user = relationship("User", back_populates="otps")
+    user = relationship("User", back_populates="otps", lazy="selectin")
 
     def is_expired(self):
         return datetime.now(timezone.utc) > self.expires_at
 
-    def increment_attempts(self, db):
+    async def increment_attempts(self, db: AsyncSession):
         self.attempts += 1
         db.add(self)
-        db.commit()
-        db.refresh(self)
+        await db.commit()
+        await db.refresh(self)

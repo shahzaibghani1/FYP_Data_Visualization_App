@@ -11,10 +11,13 @@ import os
 import shutil
 from app.models.filesMetadata_model import DataFile, FileStatus
 import json
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.future import select
+from sqlalchemy import and_, desc
 
 bearer_scheme = HTTPBearer()
 router = APIRouter(prefix="/query", tags=["Query Conversion"])
 
 @router.post("/ask")
-async def ask(query: queryparser_schema.QueryAsk, db: Session = Depends(get_db), token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
+async def ask(query: queryparser_schema.QueryAsk, db: AsyncSession = Depends(get_db), token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
     return await queryparser_controller.askQuery(query, db,token)

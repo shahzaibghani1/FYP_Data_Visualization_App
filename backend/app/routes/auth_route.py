@@ -6,6 +6,7 @@ from app.controllers import auth_controller
 from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer, HTTPBearer, HTTPAuthorizationCredentials
 from fastapi.responses import JSONResponse
 from fastapi import status
+from sqlalchemy.ext.asyncio import AsyncSession
 
 bearer_scheme = HTTPBearer()
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -15,7 +16,7 @@ router = APIRouter(prefix="/auth", tags=["Authentication"])
 async def signup(
     user: auth_schema.AuthSignup,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     data = await auth_controller.signUp(user, db, background_tasks)
     return JSONResponse(
@@ -27,7 +28,7 @@ async def signup(
 @router.post("/signin")
 async def signin(
     user: OAuth2PasswordRequestForm = Depends(),
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     return await auth_controller.signIn(user, db)
 
@@ -35,7 +36,7 @@ async def signin(
 @router.post("/otp-verify")
 async def verify_otp(
     user: auth_schema.AuthVerifyOTP,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     return await auth_controller.verify_OTP(user, db)
 
@@ -44,7 +45,7 @@ async def verify_otp(
 async def email_verify(
     user: auth_schema.AuthVerifyEmail,
     background_tasks: BackgroundTasks,
-    db: Session = Depends(get_db),
+    db: AsyncSession = Depends(get_db),
 ):
     data = await auth_controller.verify_email(user, db, background_tasks)
     return JSONResponse(
@@ -54,11 +55,11 @@ async def email_verify(
 
 
 @router.post("/reset-password")
-async def reset_password(user: auth_schema.AuthResetPassword, db: Session = Depends(get_db),  token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
+async def reset_password(user: auth_schema.AuthResetPassword, db: AsyncSession = Depends(get_db),  token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
     return await auth_controller.reset_password(user, db, token)
 
 
 @router.post("/resend-otp")
-async def resend_otp(user: auth_schema.AuthResendOTP, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+async def resend_otp(user: auth_schema.AuthResendOTP, background_tasks: BackgroundTasks, db: AsyncSession = Depends(get_db)):
     data = await auth_controller.resend_otp(user, db, background_tasks)
     return JSONResponse(content=data, status_code=status.HTTP_200_OK, background=background_tasks)
