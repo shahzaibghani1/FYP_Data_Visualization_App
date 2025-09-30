@@ -19,7 +19,7 @@ import google.generativeai as genai
 
 genai.configure(api_key="AIzaSyBH34Mcp5pysCukrmCgl9c6Q19DbOf0pCQ")
 
-async def call_gemini_model(prompt: str, model: str = "gemini-1.5-flash") -> str:
+async def call_gemini_model(prompt: str, model: str = "gemini-2.5-flash") -> str:
     try:
         model = genai.GenerativeModel(model)
         response = model.generate_content(prompt)
@@ -190,7 +190,7 @@ def looks_like_date(value: str) -> bool:
     return is_date_like or (has_date_separators and has_four_digit_year)
 
 # Use this to construct your prompt dynamically
-def build_ultimate_prompt(user_question: str, schema_description: List[str]) -> str:
+def build_ultimate_prompt(user_question: str, schema_description: List[str], file_id: str) -> str:
     """
     Constructs a detailed and strict prompt for the LLM to generate PostgreSQL SQL for JSONB data.
     Now includes instructions for validating the user question and returning errors.
@@ -226,7 +226,7 @@ Before generating any SQL, you MUST validate the user's question against the sch
 ### SQL Generation Instructions (If Validation Passes):
 If the question is valid, follow these rules to generate the SQL:
 
-1.  **Unpack the Array:** You MUST use `jsonb_array_elements()` in a `CROSS JOIN LATERAL` to unpack the 'file_data' array for querying.
+1.  **Unpack the Array:** You MUST use `jsonb_array_elements()` in a `CROSS JOIN LATERAL` to unpack the 'file_data' array for querying. I will be providing the file_id so include the keyword "where" file_id = {file_id} at the end of the query.
 2.  **Respect Data Types:** You MUST cast extracted JSON values to their correct PostgreSQL data type using the `::` operator based on the schema above.
 3.  **Aggregation:** If the question involves summary (e.g., "total", "average", "count per group"), you MUST use the appropriate aggregate function and a `GROUP BY` clause.
 4.  **Output:** Return ONLY the raw SQL code. Do not include any markdown formatting, explanations, or text before or after the query. Assign meaningful name to the created columns according to the user needs.

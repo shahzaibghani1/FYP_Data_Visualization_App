@@ -44,7 +44,7 @@ async def askQuery(query: QueryAsk, db: AsyncSession, token):
     sample = await get_file_data_sample(query.file_id, db)
     sample_description = analyze_json_schema(sample)
     schema_description = "\n".join(sample_description)
-    prompt = build_ultimate_prompt(query.query, schema_description)
+    prompt = build_ultimate_prompt(query.query, schema_description, query.file_id)
     sqlQuery = await call_gemini_model(prompt)
     print(sqlQuery)
     validated_query = validate_sql_query(sqlQuery)
