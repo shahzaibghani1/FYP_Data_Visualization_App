@@ -51,7 +51,7 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen bg-gray-50 flex">
+    <div className=" bg-gray-50 flex">
       <Sidebar
         isCollapsed={isSidebarCollapsed}
         onToggleCollapse={() => {
