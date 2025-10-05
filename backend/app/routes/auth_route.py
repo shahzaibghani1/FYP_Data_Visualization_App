@@ -32,6 +32,13 @@ async def signin(
 ):
     return await auth_controller.signIn(user, db)
 
+@router.post("/signinwithgoogle")
+async def signinwithGoogle(
+    user: auth_schema.AuthSigninwithGoogle,
+    db: AsyncSession = Depends(get_db),
+):
+    return await auth_controller.signInWithGoogle(user, db)
+
 
 @router.post("/otp-verify")
 async def verify_otp(

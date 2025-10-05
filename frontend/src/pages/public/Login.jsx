@@ -6,8 +6,20 @@ import GoogleIcon from "../../assets/google.png";
 import axios from "axios";
 import { useNavigate } from "react-router";
 import { useAuth } from "../../context/AuthContext";
+import { useGoogleAuth } from "../../utils/GoogleAuth";
 
 export default function Login() {
+  const { gLogin } = useGoogleAuth(
+    (user) => {
+
+      console.log("Google login success:", user);
+      toast.success("Login Successful")
+      // send user info to backend for login/signup
+    },
+    (error) => {
+      console.error("Google login failed:", error);
+    }
+  );
   const { login } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
@@ -91,7 +103,6 @@ export default function Login() {
         }
       );
       console.log(response);
-      navigate("/dashboard");
       if (response.status === 200) {
         const { token } = response?.data?.detail?.data;
         login(token);
@@ -113,8 +124,7 @@ export default function Login() {
   };
 
   const handleGoogleSignIn = () => {
-    toast.success("Google Sign-In clicked!");
-    // Implement Google OAuth logic here
+    gLogin();
   };
 
   const handleForgotPassword = () => {

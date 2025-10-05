@@ -3,7 +3,7 @@ from fastapi import BackgroundTasks, status, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from app.models import user_model, otp_model
-from app.models.user_model import User
+from app.models.user_model import User, LoginProvider
 from app.models.otp_model import Otp
 from operator import itemgetter
 from app.utils.bcrypt_package import hash_password, verify_password
@@ -132,6 +132,60 @@ async def signIn(
                     status.HTTP_401_UNAUTHORIZED,
                 ),
             )
+        expire = datetime.now(timezone.utc) + timedelta(days=1)
+        access_token = create_access_token(
+            data={"user_id": str(user_data_entry.user_id), "name": user_data_entry.name}, expire=expire
+        )
+
+        response = Response()
+        response.set_cookie(
+            key="access_token",
+            value=f"{access_token}",
+            httponly=True,
+            secure=True,
+            samesite="lax",
+            max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        )
+        return APIresponse(
+            {"token": access_token, "user_id": str(user_data_entry.user_id), "name": user_data_entry.name},
+            "Login Successful",
+            200,
+        )
+
+    except HTTPException:
+        raise
+    except Exception as e:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=APIresponseDetail(
+                None,
+                f"An error occurred during sign_in: {str(e)}",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ),
+        )
+
+#----------------------------------------------------------------------------------------
+async def signInWithGoogle(
+    user, db: AsyncSession
+):
+    try:
+        print(user)
+        # Check if email exists
+        user_data = await db.execute(select(User).where(
+            User.email == user.email.lower()))
+        user_data_entry = user_data.scalar_one_or_none()
+        if not user_data_entry:
+            user_data_entry = User(
+            name=user.name,
+            email=user.email,
+            login_provider=LoginProvider.google,
+            is_verified=True
+        )
+            db.add(user_data_entry)
+            await db.commit()
+            await db.refresh(user_data_entry)
+        print(user_data_entry)
         expire = datetime.now(timezone.utc) + timedelta(days=1)
         access_token = create_access_token(
             data={"user_id": str(user_data_entry.user_id), "name": user_data_entry.name}, expire=expire

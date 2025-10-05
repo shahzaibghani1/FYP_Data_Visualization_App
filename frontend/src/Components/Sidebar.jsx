@@ -204,9 +204,6 @@ export default function Sidebar({
             <a>Profile</a>
           </li>
           <li>
-            <a>Settings</a>
-          </li>
-          <li>
             <Logout />
           </li>
         </ul>

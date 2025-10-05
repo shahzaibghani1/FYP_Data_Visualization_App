@@ -5,8 +5,18 @@ import { BarChart3 } from "lucide-react";
 import GoogleIcon from "../../assets/google.png";
 import axios from "axios";
 import { useNavigate } from "react-router";
+import { useGoogleAuth } from "../../utils/GoogleAuth";
 
 export default function RegisterPage() {
+  const { gLogin } = useGoogleAuth(
+    (user) => {
+      console.log("Google login success:", user);
+      // send user info to backend for login/signup
+    },
+    (error) => {
+      console.error("Google login failed:", error);
+    }
+  );
   const navigate = useNavigate();
   const [formData, setFormData] = useState({
     name: "",
@@ -21,7 +31,7 @@ export default function RegisterPage() {
 
   useEffect(() => {
     localStorage.clear();
-  }, [])
+  }, []);
 
   // Validation functions
   const validateEmail = (email) => {
@@ -125,7 +135,7 @@ export default function RegisterPage() {
   };
 
   const handleGoogleSignIn = () => {
-    toast.success("Google Sign-In clicked!");
+    gLogin();
     // Implement Google OAuth logic here
   };
 
@@ -177,10 +187,11 @@ export default function RegisterPage() {
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.name
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-300 hover:border-gray-400"
-                        }`}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+                        errors.name
+                          ? "border-red-500 bg-red-50"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
                       placeholder="Enter your full name"
                     />
                   </div>
@@ -209,10 +220,11 @@ export default function RegisterPage() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.email
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-300 hover:border-gray-400"
-                        }`}
+                      className={`w-full pl-10 pr-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+                        errors.email
+                          ? "border-red-500 bg-red-50"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
                       placeholder="Enter your email"
                     />
                   </div>
@@ -241,10 +253,11 @@ export default function RegisterPage() {
                       name="password"
                       value={formData.password}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.password
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-300 hover:border-gray-400"
-                        }`}
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+                        errors.password
+                          ? "border-red-500 bg-red-50"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
                       placeholder="Create a password"
                     />
                     <button
@@ -284,10 +297,11 @@ export default function RegisterPage() {
                       name="confirmPassword"
                       value={formData.confirmPassword}
                       onChange={handleInputChange}
-                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${errors.confirmPassword
-                        ? "border-red-500 bg-red-50"
-                        : "border-gray-300 hover:border-gray-400"
-                        }`}
+                      className={`w-full pl-10 pr-12 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 ${
+                        errors.confirmPassword
+                          ? "border-red-500 bg-red-50"
+                          : "border-gray-300 hover:border-gray-400"
+                      }`}
                       placeholder="Confirm your password"
                     />
                     <button
@@ -315,10 +329,11 @@ export default function RegisterPage() {
                 <button
                   type="submit"
                   disabled={isLoading}
-                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${isLoading
-                    ? "bg-gray-400 cursor-not-allowed"
-                    : "bg-blue-500 hover:bg-blue-700 hover:shadow-lg active:scale-95"
-                    }`}
+                  className={`w-full py-3 px-4 rounded-lg font-medium text-white transition-all duration-200 transform hover:scale-102 focus:ring-4 focus:ring-blue-300 cursor-pointer ${
+                    isLoading
+                      ? "bg-gray-400 cursor-not-allowed"
+                      : "bg-blue-500 hover:bg-blue-700 hover:shadow-lg active:scale-95"
+                  }`}
                 >
                   {isLoading ? (
                     <div className="flex items-center justify-center">

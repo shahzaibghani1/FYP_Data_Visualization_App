@@ -11,6 +11,11 @@ class AuthSignin(BaseModel):
     email: EmailStr
     password: str
 
+class AuthSigninwithGoogle(BaseModel):
+    name: str
+    email: EmailStr
+    id: str
+
 
 class AuthVerifyOTP(BaseModel):
     email: EmailStr
