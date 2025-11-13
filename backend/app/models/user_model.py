@@ -48,4 +48,7 @@ class User(Base):
     otps = relationship("Otp", back_populates="user")
     # inside User model
     datafiles = relationship("DataFile", back_populates="user")
-
+    file_data_entries = relationship("FileData", back_populates="user")
+    chat_history_entries = relationship("ChatHistory", back_populates="user")
+    graph_entries = relationship("Graph", back_populates="user")
+    log_entries = relationship("Log", back_populates="user")

@@ -44,6 +44,10 @@ class DataFile(Base):
 
     # Relationship back to user
     user = relationship("User", back_populates="datafiles")
+    file_data_entries = relationship("FileData", back_populates="data_file")
+    chat_history_entries = relationship("ChatHistory", back_populates="data_file")
+    graph_entries = relationship("Graph", back_populates="data_file")
+    log_entries = relationship("Log", back_populates="data_file")
 
     # -------- Helper Methods --------
     @classmethod

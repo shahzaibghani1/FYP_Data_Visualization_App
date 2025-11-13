@@ -10,6 +10,7 @@ import ResetPassword from "../pages/public/ResetPassword";
 import WelcomeDashboard from "../pages/private/WelcomeDashboard";
 import SearchDemo from "../Components/SearchDemo";
 import DataFileViewer from "../pages/private/DataFileViewer";
+import Profile from "../pages/private/Profile";
 
 const AppRoutes = () => {
   return (
@@ -31,6 +32,7 @@ const AppRoutes = () => {
         <Route index element={<WelcomeDashboard />}></Route>
         <Route path="file/:file_id" element={<DataFileViewer />}></Route>
         <Route path="search" element={<SearchDemo />}></Route>
+        <Route path="profile" element={<Profile />}></Route>
       </Route>
     </Routes>
   );

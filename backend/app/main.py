@@ -1,7 +1,7 @@
 from fastapi import FastAPI
 from app.routes import auth_route, datafiles_route, queryparser_route
 from app.core.database import Base, engine
-from app.models import user_model, otp_model
+from app.models import user_model, otp_model, file_data_model, chat_history_model, filesMetadata_model, graphs_model, logs_model
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI()
 

@@ -1,8 +1,13 @@
 import { useState, useRef, useCallback } from "react";
-import { Send, Mic } from "lucide-react";
+import { Send, Mic, Loader2 } from "lucide-react";
 import { Button } from "./Button";
 
-export default function SearchBar({ query, setQuery, onSearch }) {
+export default function SearchBar({
+  query,
+  setQuery,
+  onSearch,
+  isLoading = false,
+}) {
   const [isListening, setIsListening] = useState(false);
 
   // Simple change handler without auto-resize
@@ -16,7 +21,7 @@ export default function SearchBar({ query, setQuery, onSearch }) {
   const handleSubmit = useCallback(
     (e) => {
       e.preventDefault();
-      setQuery("")
+      setQuery("");
       onSearch();
     },
     [onSearch]
@@ -42,29 +47,20 @@ export default function SearchBar({ query, setQuery, onSearch }) {
                 maxHeight: "12rem", // Allow manual resize but limit max height
               }}
               rows={1}
+              disabled={isLoading}
             />
-
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={handleVoiceInput}
-              className={`absolute right-0.5 top-0.5 h-11 p-2 transition-colors duration-200 ${
-                isListening
-                  ? "text-red-500 hover:text-red-600"
-                  : "text-gray-400 hover:text-gray-600"
-              }`}
-            >
-              <Mic className="h-4 w-4" />
-            </Button>
           </div>
 
           <Button
             type="submit"
-            disabled={!query?.trim()}
+            disabled={isLoading || !query.trim()}
             className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-4 transition-all duration-200 h-12 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Send className="h-4 w-4" />
+            {isLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <Send className="w-4 h-4" />
+            )}
           </Button>
         </form>
       </div>

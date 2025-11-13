@@ -1,4 +1,6 @@
-"use client";
+
+
+import { Link, useLocation } from "react-router";
 
 import {
   BarChart3,
@@ -201,7 +203,7 @@ export default function Sidebar({
           className="dropdown-content menu p-2 shadow-lg bg-base-100 rounded-box w-52 font-semibold"
         >
           <li>
-            <a>Profile</a>
+            <Link to="profile">Profile</Link>
           </li>
           <li>
             <Logout />

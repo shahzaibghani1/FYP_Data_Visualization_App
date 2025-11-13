@@ -17,12 +17,14 @@ import autoTable from "jspdf-autotable";
 import { unparse } from "papaparse";
 import * as XLSX from "xlsx";
 import { Download, BarChart3, X } from "lucide-react";
+import SmartQueryTab from "../../Components/SmartQueryTab";
+import VisualizeDataTab from "../../Components/VisualizeDataTab";
 import {
   BarChart,
   Bar,
   XAxis,
   YAxis,
-  CartesianGrid, 
+  CartesianGrid,
   Tooltip,
   Legend,
   ResponsiveContainer,
@@ -154,7 +156,6 @@ const DataFileViewer = () => {
             overflow: "visible !important",
           },
           overflow: "visible !important",
-          zIndex: 50,
         },
       },
     }),
@@ -659,30 +660,10 @@ const DataFileViewer = () => {
         className="tab"
         aria-label="Smart Query"
       />
-      <div className="tab-content bg-gray-50 pb-20 pt-10">
-        <div className="flex-1 overflow-y-auto space-y-4 bg-gray-50">
-          {chats.map((chat) => (
-            <div key={chat.id} className="chat-container bg-gray-50">
-              <div className="chat chat-end mb-5 mr-10">
-                <div className="p-2 border-1 rounded-md bg-blue-500 text-white">
-                  {chat.user_query}
-                </div>
-              </div>
-              <ChatResultTable chat={chat} />
-            </div>
-          ))}
-        </div>
-        <div
-          className="fixed bottom-0 z-10 transition-all duration-300"
-          style={searchBarStyle}
-        >
-          <SearchBar
-            query={query}
-            setQuery={setQuery}
-            onSearch={handleSearch}
-          />
-        </div>
-      </div>
+      <SmartQueryTab
+        isSidebarCollapsed={isSidebarCollapsed}
+        file_id={file_id}
+      />
 
       {/* Visualize Data Tab */}
       <input
@@ -691,9 +672,7 @@ const DataFileViewer = () => {
         className="tab"
         aria-label="Visualize Data"
       />
-      <div className="tab-content pb-20">
-        <ChartDashboard />
-      </div>
+      <VisualizeDataTab />
     </div>
   );
 };

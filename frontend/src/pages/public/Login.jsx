@@ -11,9 +11,8 @@ import { useGoogleAuth } from "../../utils/GoogleAuth";
 export default function Login() {
   const { gLogin } = useGoogleAuth(
     (user) => {
-
       console.log("Google login success:", user);
-      toast.success("Login Successful")
+      toast.success("Login Successful");
       // send user info to backend for login/signup
     },
     (error) => {

@@ -59,24 +59,7 @@ export default function LandingPage() {
       description:
         "Import data from various sources including CSV, Excel, databases, and APIs with seamless integration.",
     },
-    {
-      icon: Target,
-      title: "Smart Insights",
-      description:
-        "Get smart insights and recommendations that help you identify patterns and opportunities in your data.",
-    },
-    {
-      icon: Users,
-      title: "Team Collaboration",
-      description:
-        "Share dashboards and insights with your team, enabling collaborative decision-making across your organization.",
-    },
-    {
-      icon: Zap,
-      title: "Real-time Processing",
-      description:
-        "Process and visualize data in real-time, ensuring your decisions are based on the most current information.",
-    },
+   
   ];
   const testimonials = [
     {
@@ -130,7 +113,7 @@ export default function LandingPage() {
                 <button
                   className="px-8 py-4 bg-blue-500 text-white rounded-lg hover:bg-blue-700 hover:shadow-xl transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium group cursor-pointer"
                   onClick={() => {
-                    navigate("/register");
+                    navigate("/sign-up");
                   }}
                 >
                   Get Started Free
@@ -138,9 +121,7 @@ export default function LandingPage() {
                     →
                   </span>
                 </button>
-                <button className="px-8 py-4 border-2 border-blue-500 text-blue-500 rounded-lg hover:bg-blue-50 hover:shadow-lg transform hover:-translate-y-1 hover:scale-105 transition-all duration-300 text-lg font-medium cursor-pointer">
-                  Watch Demo
-                </button>
+                
               </div>
             </div>
           </div>
