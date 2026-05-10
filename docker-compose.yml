@@ -1,0 +1,51 @@
+version: '3.9'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: fyp-mysql
+    #restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: test
+      MYSQL_USER: testuser
+      MYSQL_PASSWORD: testpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    networks:
+      - fypnet
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: dev
+    container_name: fyp-app
+    #restart: unless-stopped
+    env_file:
+      - ./backend/.env    
+    volumes:
+      - ./backend:/app/backend
+      - ./frontend:/app/frontend
+      - ./docker/dev-entrypoint.sh:/usr/local/bin/dev-entrypoint.sh
+    ports:
+      - "8000:8000"
+      - "5173:5173"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - fypnet
+
+networks:
+  fypnet:
+    driver: bridge
+
+volumes:
+  db_data:
