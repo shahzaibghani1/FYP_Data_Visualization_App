@@ -5,11 +5,14 @@ services:
     image: mysql:8.0
     container_name: fyp-mysql
     #restart: unless-stopped
+    env_file:
+      - ./backend/.env
+
     environment:
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: test
-      MYSQL_USER: testuser
-      MYSQL_PASSWORD: testpass
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
     ports:
       - "3306:3306"
     volumes:
@@ -17,7 +20,7 @@ services:
     networks:
       - fypnet
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
       timeout: 20s
       retries: 10
 
@@ -29,7 +32,7 @@ services:
     container_name: fyp-app
     #restart: unless-stopped
     env_file:
-      - ./backend/.env    
+      - ./backend/.env
     volumes:
       - ./backend:/app/backend
       - ./frontend:/app/frontend
