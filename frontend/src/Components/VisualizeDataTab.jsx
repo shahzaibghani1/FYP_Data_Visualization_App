@@ -17,35 +17,34 @@ import {
   AreaChart,
   Area,
 } from "recharts";
+import { useParams } from "react-router";
 
 const VisualizeDataTab = () => {
   const [savedCharts, setSavedCharts] = useState([]);
+  const { file_id } = useParams();
+  console.log(file_id);
 
   // Load saved charts and listen for storage changes
   useEffect(() => {
     const loadCharts = () => {
-      const charts = JSON.parse(localStorage.getItem("savedCharts") || "[]");
-      setSavedCharts(charts);
+      const storage = JSON.parse(localStorage.getItem("savedCharts") || "{}");
+
+      // Load only charts belonging to the fileId
+      setSavedCharts(storage[file_id] || []);
     };
 
-    // Load initially
     loadCharts();
 
-    // Listen for storage changes
-    const handleStorageChange = () => {
-      loadCharts();
-    };
+    const handleStorageChange = () => loadCharts();
 
     window.addEventListener("storage", handleStorageChange);
-
-    // Also check periodically (in case same tab)
-    const interval = setInterval(loadCharts, 1000);
+    const interval = setInterval(loadCharts, 2000);
 
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       clearInterval(interval);
     };
-  }, []);
+  }, [file_id]);
 
   const handleExportChart = async (chartId) => {
     const chartContainer = document.getElementById(`saved-chart-${chartId}`);
@@ -120,9 +119,16 @@ const VisualizeDataTab = () => {
   };
 
   const handleRemoveChart = (chartId) => {
-    const updatedCharts = savedCharts.filter((chart) => chart.id !== chartId);
-    setSavedCharts(updatedCharts);
-    localStorage.setItem("savedCharts", JSON.stringify(updatedCharts));
+    const storage = JSON.parse(localStorage.getItem("savedCharts") || "{}");
+
+    const updatedList = (storage[file_id] || []).filter(
+      (chart) => chart.id !== chartId
+    );
+
+    storage[file_id] = updatedList;
+
+    localStorage.setItem("savedCharts", JSON.stringify(storage));
+    setSavedCharts(updatedList);
   };
 
   const renderSavedChart = (chart) => {

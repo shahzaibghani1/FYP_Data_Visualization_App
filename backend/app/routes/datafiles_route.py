@@ -36,3 +36,7 @@ async def get_file_data(file_id: str, db: AsyncSession = Depends(get_db), token:
 @router.delete("/delete/{file_id}")
 async def soft_delete_file(file_id: str, db: AsyncSession = Depends(get_db),token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
     return await datafiles_controller.deleteFileData(file_id, db, token)
+
+@router.put("/update/{file_id}")
+async def update_file_name(file_id: str, payload: dict, db: AsyncSession = Depends(get_db),token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
+    return await datafiles_controller.updateFileName(file_id, payload, db, token)

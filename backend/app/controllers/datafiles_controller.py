@@ -6,13 +6,14 @@ from app.models import user_model, otp_model
 from app.models.user_model import User
 from app.models.otp_model import Otp
 from app.models.filesMetadata_model import DataFile, FileStatus
+from app.models.file_data_model import FileData
 from operator import itemgetter
 from app.utils.bcrypt_package import hash_password, verify_password
 from app.utils.model_to_dict import model_to_dict
 from datetime import datetime, timedelta, timezone
 from app.utils.send_email import send_otp_email
 from app.utils.auth_utils import get_current_user
-from sqlalchemy import asc
+from sqlalchemy import asc, text
 
 from app.utils import validate_text
 from app.utils.APIresponse import APIresponse, APIresponseDetail
@@ -45,6 +46,7 @@ async def uploadDataFiles(files: List[UploadFile], db:AsyncSession, token):
         user = await get_current_user(token.credentials, db)
         userData = model_to_dict(user)
         uploaded_files = await handle_file_uploads(db, files, userData['user_id'])
+
         return APIresponse(None, "Files Upload Successfully", 200)
     except HTTPException:
         # Re-raise HTTPException as it's intentional
@@ -159,3 +161,38 @@ async def deleteFileData(file_id,db:AsyncSession, token):
                 status.HTTP_500_INTERNAL_SERVER_ERROR,
             ),
         )
+    
+async def updateFileName(file_id, payload, db:AsyncSession, token):
+    try:
+        new_name = payload.get("name")
+        if not new_name:
+            return APIresponse(None, "No Updated Name provided", 400)
+        sql = text("""
+                UPDATE files_metadata
+                SET original_filename = :new_name
+                WHERE file_id = :file_id
+                RETURNING file_id, original_filename;
+                """)
+
+        result = await db.execute(sql, {"new_name": new_name, "file_id": file_id})
+        await db.commit()
+
+        return APIresponse(None, "File Name Updated Successfully", 200)
+
+    except HTTPException:
+        # Re-raise HTTPException as it's intentional
+        raise
+
+    except Exception as e:
+        # Rollback in case of any error
+        await db.rollback()
+        print(str(e))
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=APIresponseDetail(
+                None,
+                f"An error occurred during updating the file name: {str(e)}",
+                status.HTTP_500_INTERNAL_SERVER_ERROR,
+            ),
+        )
+

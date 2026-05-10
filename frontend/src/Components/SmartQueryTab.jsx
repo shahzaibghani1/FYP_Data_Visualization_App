@@ -1,13 +1,16 @@
 // Components/SmartQueryTab.jsx
-import React, { useState, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import SearchBar from "./SearchBar";
 import ChatResultTable from "./ChatResultTable";
+import axios from "axios";
+import { getToken } from "../utils/storage";
 
-const SmartQueryTab = ({ isSidebarCollapsed, file_id }) => {
+const SmartQueryTab = ({ isSidebarCollapsed, file_id, user_id }) => {
   const [chats, setChats] = useState([]);
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
+  // Dynamically adjust search bar width when sidebar is toggled
   const searchBarStyle = useMemo(
     () => ({
       left: isSidebarCollapsed ? "64px" : "20%",
@@ -16,111 +19,119 @@ const SmartQueryTab = ({ isSidebarCollapsed, file_id }) => {
     [isSidebarCollapsed]
   );
 
-  // Demo data for different query types
-  const demoResponses = {
-    "revenue by region": {
-      query_result: [
-        { Region: "Sub-Saharan Africa", Revenue: 242216245.33 },
-        { Region: "Europe", Revenue: 212871635.61 },
-        { Region: "Asia", Revenue: 189353317.42 },
-        { Region: "Middle East and North Africa", Revenue: 147954597.7 },
-        { Region: "Central America and the Caribbean", Revenue: 117494957.7 },
-        { Region: "Australia and Oceania", Revenue: 79650612.32 },
-        { Region: "North America", Revenue: 25716763.57 },
-      ],
-    },
-    "top 10 countries with highest revenue ": {
-      query_result: [
-        { Country: "Montenegro", Revenue: 11360880.24 },
-        { Country: "Senegal", Revenue: 11206818.99 },
-        { Country: "Swaziland", Revenue: 10385797.41 },
-        { Country: "Greece", Revenue: 10375418.17 },
-        { Country: "Libya", Revenue: 10240795.56 },
-        { Country: "Chad", Revenue: 10024810.55 },
-        { Country: "USA", Revenue: 9988380.42 },
-        { Country: "Sudan", Revenue: 9242097.42 },
-        { Country: "Ukraine", Revenue: 9114434.16 },
-        { Country: "Estonia", Revenue: 9085227.93 },
-      ],
-    },
-    "products performance": {
-      query_result: [
-        { Product: "Laptop", Units_Sold: 1500, Revenue: 750000 },
-        { Product: "Phone", Units_Sold: 3000, Revenue: 900000 },
-        { Product: "Tablet", Units_Sold: 800, Revenue: 240000 },
-      ],
-    },
-  };
+  // ✅ Fetch chat history when component loads
+  useEffect(() => {
+    const fetchChats = async () => {
+      try {
+        const token = getToken();
+        const res = await axios.post(
+          `http://localhost:8000/fetch`,
+          {
+            user_id: user_id,
+            file_id: file_id,
+          },
+          { headers: { Authorization: `Bearer ${token}` } }
+        );
+        console.log(res);
 
-  const isGreeting = (query) => {
-    const greetings = [
-      "hello",
-      "hi",
-      "hey",
-      "good morning",
-      "good afternoon",
-      "how are you",
-    ];
-    return greetings.some((greeting) => query.toLowerCase().includes(greeting));
-  };
+        const chatList = res.data?.detail?.data || [];
 
-  const handleSearch = useCallback(async (searchQuery) => {
-    if (!searchQuery?.trim()) return;
+        const formattedChats = chatList.map((c) => ({
+          id: c.chat_id,
+          type: typeof c.query_response === "string" ? "error" : "data",
+          content: c.user_query,
+          query_result:
+            typeof c.query_response === "string"
+              ? c.query_response
+              : c.query_response,
+          timestamp: c.created_at,
+        }));
+
+        setChats(formattedChats);
+      } catch (err) {
+        console.error("Failed to fetch chats:", err);
+      }
+    };
+
+    if (file_id && user_id) fetchChats();
+  }, [file_id, user_id]);
+
+  // ✅ Handle new user query
+  const handleSearch = useCallback(async () => {
+    if (!query.trim()) return;
 
     setIsLoading(true);
 
-    // Add user message immediately
     const userMessage = {
       id: Date.now().toString(),
       type: "user",
-      content: searchQuery.trim(),
+      content: query.trim(),
       timestamp: new Date().toISOString(),
     };
 
     setChats((prev) => [...prev, userMessage]);
     setQuery("");
 
-    // Simulate API delay
-    setTimeout(() => {
-      let response;
+    try {
+      // 🚀 Call your chat API
+      const token = getToken();
+      const res = await axios.post(
+        `http://localhost:8000/query/ask`,
+        {
+          file_id: file_id,
+          query: query.trim(),
+        },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
-      if (isGreeting(searchQuery)) {
-        // Error response for greetings
-        response = {
-          id: (Date.now() + 1).toString(),
-          type: "error",
-          content:
-            "I am unable to understand your request. Please specify what data you're looking for.",
+      const apiResponse = res.data?.detail;
+      let responseChat;
+
+      if (apiResponse?.status === 200) {
+        const responseData = apiResponse.data;
+
+        responseChat = {
+          id: Date.now().toString(),
+          type: "data",
+          content: query.trim(),
+          query_result: responseData,
           timestamp: new Date().toISOString(),
         };
       } else {
-        // Find matching demo response or use default
-        const queryLower = searchQuery.toLowerCase();
-        const matchedKey = Object.keys(demoResponses).find((key) =>
-          queryLower.includes(key)
-        );
-
-        const resultData = matchedKey
-          ? demoResponses[matchedKey]
-          : demoResponses["sales by region"];
-
-        response = {
-          id: (Date.now() + 1).toString(),
-          type: "data",
-          content: searchQuery.trim(),
-          query_result: resultData.query_result,
+        responseChat = {
+          id: Date.now().toString(),
+          type: "error",
+          content: query.trim(),
+          query_result:
+            apiResponse?.data ||
+            "An unexpected error occurred. Please try again later.",
           timestamp: new Date().toISOString(),
         };
       }
-
-      setChats((prev) => [...prev, response]);
+      setChats((prev) => prev.slice(0, -1));
+      setChats((prev) => [...prev, responseChat]);
+    } catch (error) {
+      console.error("Chat API Error:", error);
+      const errorChat = {
+        id: Date.now().toString(),
+        type: "error",
+        content:
+          error.response?.data?.detail?.msg ||
+          "Failed to fetch response. Please try again later.",
+        timestamp: new Date().toISOString(),
+      };
+      setChats((prev) => [...prev, errorChat]);
+    } finally {
       setIsLoading(false);
-    }, 4000);
-  }, []);
+    }
+  }, [query, file_id, user_id]);
 
-  const handleSaveChart = (chatId, chartData) => {
-    // Save to localStorage
-    const savedCharts = JSON.parse(localStorage.getItem("savedCharts") || "[]");
+  // ✅ Handle saving a generated chart
+  const handleSaveChart = (chatId, chartData, content) => {
+    const storage = JSON.parse(localStorage.getItem("savedCharts") || "{}");
+
     const newChart = {
       id: `saved-${Date.now()}`,
       originalChatId: chatId,
@@ -128,23 +139,28 @@ const SmartQueryTab = ({ isSidebarCollapsed, file_id }) => {
       savedAt: new Date().toISOString(),
     };
 
-    localStorage.setItem(
-      "savedCharts",
-      JSON.stringify([...savedCharts, newChart])
-    );
+    // If fileId does not exist → create an array
+    if (!storage[file_id]) {
+      storage[file_id] = [];
+    }
 
-    // Only remove the chart, not the entire chat
+    // Push chart inside that file group
+    storage[file_id].push(newChart);
+
+    // Save back
+    localStorage.setItem("savedCharts", JSON.stringify(storage));
+
+    // remove chart config from that chat after saving
     setChats((prev) =>
       prev.map((chat) =>
-        chat.id === chatId
-          ? { ...chat, chartConfig: null } // Remove only the chart config
-          : chat
+        chat.id === chatId ? { ...chat, chartConfig: null } : chat
       )
     );
   };
 
   return (
     <div className="tab-content bg-gray-50 pb-20 pt-10">
+      {/* Chat History */}
       <div className="flex-1 overflow-y-auto space-y-4 bg-gray-50 min-h-[500px]">
         {chats.length === 0 && (
           <div className="flex items-center justify-center h-64 text-gray-500">
@@ -159,38 +175,49 @@ const SmartQueryTab = ({ isSidebarCollapsed, file_id }) => {
 
         {chats.map((chat) => (
           <div key={chat.id} className="chat-container bg-gray-50">
-            {/* User Message */}
-            {chat.type === "user" && (
-              <div className="chat chat-end mb-4 mr-20">
-                <div className="chat-bubble bg-blue-500 text-white">
-                  {chat.content}
-                </div>
-              </div>
-            )}
+            {/* 🧑‍💼 User Message */}
 
-            {/* Error Message */}
+            <div className="chat chat-end mb-4 mr-20">
+              <div className="chat-bubble bg-blue-500 text-white">
+                {chat.content}
+              </div>
+            </div>
+
+            {/* ⚠️ Error Message */}
             {chat.type === "error" && (
               <div className="chat chat-start mb-4">
-                <div className="chat-bubble bg-gray-100 text-black">
+                <div className="chat-bubble bg-white text-black">
                   <div className="flex items-center gap-2">
                     <span>⚠️</span>
-                    <span>{chat.content}</span>
+                    <span>{chat.query_result}</span>
                   </div>
                 </div>
               </div>
             )}
 
-            {/* Data Response */}
+            {/* 📊 Data Response */}
             {chat.type === "data" && (
-              <ChatResultTable
-                chat={chat}
-                onSaveChart={(chartData) => handleSaveChart(chat.id, chartData)}
-              />
+              <div className="chat chat-start mb-4">
+                <div className="chat-bubble bg-gray-50 text-black w-full">
+                  <ChatResultTable
+                    chat={{
+                      id: chat.id,
+                      type: "data",
+                      query_result: chat.query_result,
+                      content: chat.content,
+                    }}
+                    onSaveChart={(chartData) =>
+                      handleSaveChart(chat.id, chartData, chat.content)
+                    }
+                  />
+                </div>
+              </div>
             )}
           </div>
         ))}
       </div>
 
+      {/* Search Bar at bottom */}
       <div
         className="fixed bottom-0 z-10 transition-all duration-300"
         style={searchBarStyle}
@@ -198,7 +225,7 @@ const SmartQueryTab = ({ isSidebarCollapsed, file_id }) => {
         <SearchBar
           query={query}
           setQuery={setQuery}
-          onSearch={() => handleSearch(query)}
+          onSearch={handleSearch}
           isLoading={isLoading}
         />
       </div>

@@ -34,10 +34,13 @@ import {
   LineChart,
   Line,
 } from "recharts";
+import { useAuth } from "../../context/AuthContext";
 
 const DataFileViewer = () => {
   const { isSidebarCollapsed } = useOutletContext();
   const { file_id } = useParams();
+  const { user } = useAuth();
+  console.log(user);
 
   // State to track which dropdown is open (by chat ID)
   const [openDropdown, setOpenDropdown] = useState(null);
@@ -663,6 +666,7 @@ const DataFileViewer = () => {
       <SmartQueryTab
         isSidebarCollapsed={isSidebarCollapsed}
         file_id={file_id}
+        user_id={user.user_id}
       />
 
       {/* Visualize Data Tab */}

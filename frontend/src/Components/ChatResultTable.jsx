@@ -148,36 +148,7 @@ const ChatResultTable = ({ chat, onSaveChart }) => {
     }
   };
 
-  // Fixed chart download function using html2canvas
-  const handleExportChart = async () => {
-    const chartContainer = document.getElementById(
-      `chart-container-${chat.id}`
-    );
-    if (!chartContainer) return;
-
-    try {
-      const html2canvas = (await import("html2canvas")).default;
-      const canvas = await html2canvas(chartContainer, {
-        scale: 3, // High quality
-        backgroundColor: "#ffffff",
-        useCORS: true,
-        allowTaint: true,
-        logging: false,
-        width: chartContainer.scrollWidth,
-        height: chartContainer.scrollHeight,
-      });
-
-      const link = document.createElement("a");
-      link.download = `chart-${chat.id}-${new Date().getTime()}.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 1.0);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (error) {
-      console.error("Error exporting chart:", error);
-      alert("Failed to export chart. Please try again.");
-    }
-  };
+  
 
   const renderChart = () => {
     if (!chartConfig) return null;
@@ -279,23 +250,13 @@ const ChatResultTable = ({ chat, onSaveChart }) => {
           <h3 className="text-lg font-semibold">📊 Chart Visualization</h3>
           <div className="flex gap-2">
             <button
-              onClick={handleExportChart}
-              className="btn btn-sm flex items-center gap-2 bg-blue-500 text-white"
-            >
-              <Download size={16} />
-              Export
-            </button>
-            <button
               onClick={handleSaveChart}
               className="btn btn-sm flex items-center gap-2 bg-blue-500 text-white"
             >
               <Save size={16} />
               Save
             </button>
-            <button
-              onClick={() => setChartConfig(null)}
-              className="btn btn-sm"
-            >
+            <button onClick={() => setChartConfig(null)} className="btn btn-sm">
               Remove
             </button>
           </div>

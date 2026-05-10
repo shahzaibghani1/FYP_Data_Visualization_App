@@ -4,7 +4,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy import pool
 
 from app.core.database import Base
-from app.models import user_model, otp_model, filesMetadata_model, fileChatHistory_model
+from app.models import user_model, otp_model, logs_model, graphs_model,filesMetadata_model, file_data_model, chat_history_model
 from app.config.db_config import settings
 
 import asyncio

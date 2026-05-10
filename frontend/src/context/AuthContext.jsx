@@ -19,6 +19,8 @@ export const AuthProvider = ({ children }) => {
       try {
         const decoded = jwtDecode(token);
         const now = Math.floor(Date.now() / 1000);
+        console.log(token);
+
         console.log(decoded);
         if (decoded.exp < now) {
           console.log("Token has expired");

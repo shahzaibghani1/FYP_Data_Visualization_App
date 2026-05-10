@@ -30,7 +30,8 @@ class ChatHistory(Base):
     datafile_id = Column(CHAR(36), ForeignKey("files_metadata.file_id"), nullable=False)
 
     user_query = Column(Text, nullable=False)
-    query_response = Column(Text, nullable=True)
+    query_response = Column(JSON, nullable=True)
+    chat_type = Column(Text, nullable=False)
 
     created_at = Column(
         DateTime(timezone=True),

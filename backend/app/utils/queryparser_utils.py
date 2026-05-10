@@ -1,3 +1,4 @@
+from decimal import Decimal
 import os
 import shutil
 import uuid
@@ -11,6 +12,7 @@ from sqlalchemy.future import select
 from sqlalchemy import and_, desc, text
 import requests
 import re
+from app.models.chat_history_model import ChatHistory
 
 from datetime import datetime
 from typing import Any, Dict, List
@@ -37,6 +39,19 @@ async def call_gemini_model(prompt: str, model: str = "gemini-2.5-flash") -> str
             status_code=500,
             detail=f"Gemini API error: {str(e)}"
         )
+
+
+async def getSchemaOfFile (file_id: str, db: AsyncSession):
+    try:
+        schema = await db.execute(text("SELECT file_schema from file_data where file_id=:file_id"), {"file_id": file_id})
+        schemaData = schema.scalar_one_or_none()
+        if schemaData is None:
+            return {}
+        elif schemaData is not None:
+            return schemaData
+    except Exception as e:
+        # Catch any other unexpected errors (e.g., database connection issues)
+        return {}
 
 async def get_file_data_sample(file_id: str, db: AsyncSession):
     data_sample_query = text("""
@@ -67,7 +82,6 @@ async def get_file_data_sample(file_id: str, db: AsyncSession):
             detail=f"An error occurred while fetching the data sample: {str(e)}"
         )
     
-
 def analyze_json_schema(sample_object: Dict[str,Any])->List[str]:
     schema_description_lines = []
     for key, value in sample_object.items():
@@ -95,10 +109,9 @@ def analyze_json_schema(sample_object: Dict[str,Any])->List[str]:
             # For any other type (e.g., datetime object if already parsed), default to text
             inferred_pg_type = "text"
 
-        schema_description_lines.append(f"- {key} ({inferred_pg_type})")
+        schema_description_lines.append(f"{key} ({inferred_pg_type})")
 
     return schema_description_lines
-
 
 def infer_type_from_string(value: str) -> str:
     """
@@ -188,7 +201,6 @@ def looks_like_date(value: str) -> bool:
     has_four_digit_year = any(len(part) == 4 and part.isdigit() for part in re.split('[-/\.]', value))
     
     return is_date_like or (has_date_separators and has_four_digit_year)
-
 # Use this to construct your prompt dynamically
 def build_ultimate_prompt(user_question: str, schema_description: List[str], file_id: str) -> str:
     """
@@ -229,7 +241,7 @@ If the question is valid, follow these rules to generate the SQL:
 1.  **Unpack the Array:** You MUST use `jsonb_array_elements()` in a `CROSS JOIN LATERAL` to unpack the 'file_data' array for querying. I will be providing the file_id so include the keyword "where" file_id = {file_id} at the end of the query.
 2.  **Respect Data Types:** You MUST cast extracted JSON values to their correct PostgreSQL data type using the `::` operator based on the schema above.
 3.  **Aggregation:** If the question involves summary (e.g., "total", "average", "count per group"), you MUST use the appropriate aggregate function and a `GROUP BY` clause.
-4.  **Output:** Return ONLY the raw SQL code. Do not include any markdown formatting, explanations, or text before or after the query. Assign meaningful name to the created columns according to the user needs.
+4.  **Output:** Return ONLY the raw SQL code. Do not include any markdown formatting, explanations, or text before or after the query. Assign meaningful name to the created columns according to the user needs. Don't return the table name any information related to column name or any sensitive information.
 
 ### Example Interactions:
 
@@ -314,8 +326,6 @@ async def call_ollama_model(prompt: str, model: str = "granite-code") -> str:
             detail="Invalid JSON response from Ollama"
         )
     
-
-
 def validate_sql_query(sql: str) -> Dict[str, Any]:
     """
     Validates if the generated SQL query is safe to execute.
@@ -426,6 +436,16 @@ def clean_sql_query(sql: str) -> str:
     return cleaned
 
 
+def normalize(row):
+    new_row = {}
+    for k, v in row.items():
+        if isinstance(v, Decimal):
+            new_row[k] = float(v)     # or str(v)
+        else:
+            new_row[k] = v
+    return new_row
+
+
 async def execute_sql_query(db: AsyncSession, sql: str) -> List[Dict[str, Any]]:
     """
     Executes the SQL query on the database and returns results.
@@ -438,7 +458,7 @@ async def execute_sql_query(db: AsyncSession, sql: str) -> List[Dict[str, Any]]:
     try:
         result = await db.execute(text(sql))
         rows = result.mappings().all()
-        return [dict(row) for row in rows]
+        return [normalize(row) for row in rows]
         
     except Exception as e:
         error_msg = str(e).lower()
@@ -463,3 +483,11 @@ async def execute_sql_query(db: AsyncSession, sql: str) -> List[Dict[str, Any]]:
                 status_code=500,
                 detail=f"Database execution failed: {str(e)}"
             )
+        
+async def saveDataInChat(user_id, file_id, user_query, query_response, chat_type, db:AsyncSession):
+    try:
+        newChat = ChatHistory(user_id = user_id, datafile_id=file_id, user_query=user_query, query_response=query_response, chat_type=chat_type)
+        db.add(newChat)
+        await db.commit()
+    except Exception as e:
+        print(e)

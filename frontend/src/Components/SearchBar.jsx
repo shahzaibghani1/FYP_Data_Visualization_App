@@ -27,10 +27,6 @@ export default function SearchBar({
     [onSearch]
   );
 
-  const handleVoiceInput = useCallback(() => {
-    setIsListening((prev) => !prev);
-  }, []);
-
   return (
     <div className="bg-white/80 backdrop-blur-md border-t border-gray-200 p-2 shadow-lg">
       <div className="max-w-4xl mx-auto">
@@ -39,6 +35,12 @@ export default function SearchBar({
             <textarea
               value={query}
               onChange={handleQueryChange}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  handleSubmit();
+                }
+              }}
               placeholder="Ask questions about your data..."
               className="w-full px-4 py-3 pr-12 border border-gray-300 rounded-lg focus:outline-none 
              focus:border-blue-500 focus:ring-1 focus:ring-blue-500 resize-y no-scrollbar"

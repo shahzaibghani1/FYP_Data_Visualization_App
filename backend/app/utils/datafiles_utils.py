@@ -4,11 +4,14 @@ import uuid
 from sqlalchemy.orm import Session
 from fastapi import UploadFile, HTTPException
 from app.models.filesMetadata_model import DataFile, FileStatus
+from app.models.file_data_model import FileData
 import pandas as pd
 import json
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from sqlalchemy import and_, desc
+from sqlalchemy import and_, desc, text
+from app.utils.model_to_dict import model_to_dict
+from app.utils.queryparser_utils import analyze_json_schema, infer_type_from_string, looks_like_date
 
 
 UPLOAD_DIR = "data_files"
@@ -75,6 +78,16 @@ async def create_file_record(
     db.add(new_file)
     await db.commit()
     await db.refresh(new_file)
+    newFileData = model_to_dict(new_file)
+    newFile = FileData(user_id=user_id , file_id=newFileData["file_id"] ,file_content=file_data)
+    db.add(newFile)
+    await db.commit()
+    await db.refresh(newFile)
+    first_sample_data = newFile.file_content[0]
+    schema = analyze_json_schema(first_sample_data)
+    schemaString = ", ".join(schema)
+    await db.execute(text("UPDATE file_data SET file_schema= :schema WHERE id = :id "), {"schema": schemaString, "id": newFile.id})
+    await db.commit()
     return new_file
 
 

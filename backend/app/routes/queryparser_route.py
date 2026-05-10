@@ -16,8 +16,12 @@ from sqlalchemy.future import select
 from sqlalchemy import and_, desc
 
 bearer_scheme = HTTPBearer()
-router = APIRouter(prefix="/query", tags=["Query Conversion"])
+router = APIRouter(tags=["Query Conversion"])
 
-@router.post("/ask")
+@router.post("/query/ask")
 async def ask(query: queryparser_schema.QueryAsk, db: AsyncSession = Depends(get_db), token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
     return await queryparser_controller.askQuery(query, db,token)
+
+@router.post("/fetch")
+async def fetchChat(chats: queryparser_schema.ChatFetch, db: AsyncSession = Depends(get_db), token: HTTPAuthorizationCredentials = Security(bearer_scheme)):
+    return await queryparser_controller.fetchChat(chats, db,token)

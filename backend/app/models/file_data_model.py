@@ -31,7 +31,7 @@ class FileData(Base):
 
     # store structured file content / processed data / parsed info
     file_content = Column(JSON, nullable=False)
-    description = Column(String(1000), nullable=True, default=None)
+    file_schema = Column(String(1000), nullable=True, default=None)
 
     created_at = Column(
         DateTime(timezone=True),
